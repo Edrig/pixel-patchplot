@@ -44,7 +44,7 @@ PREFIX = '/' + os.environ.get('PATH_PREFIX', 'regie').strip('/') if os.environ.g
 # notification sur le téléphone quand une fiche arrive (facultatif) : appli ntfy, abonnement au sujet NTFY_TOPIC
 NTFY_URL = os.environ.get('NTFY_URL', 'https://ntfy.sh').rstrip('/')
 NTFY_TOPIC = os.environ.get('NTFY_TOPIC', '').strip()
-NTFY_CLICK = os.environ.get('NTFY_CLICK', 'https://edrig.github.io/jack-jack-lighting-plot/')
+NTFY_CLICK = os.environ.get('NTFY_CLICK', 'https://edrig.github.io/pixel-patchplot/')
 # adresses du reverse proxy dont on croit l'en-tête X-Forwarded-For (Docker : réseau du proxy, ex. 172.16.0.0/12)
 TRUST = [ipaddress.ip_network(x.strip(), strict=False) for x in os.environ.get('TRUST_PROXY', '127.0.0.1/32,::1/128').split(',') if x.strip()]
 ORIGINS = [o.strip().rstrip('/') for o in os.environ.get('ALLOW_ORIGINS', 'https://edrig.github.io').split(',') if o.strip()]

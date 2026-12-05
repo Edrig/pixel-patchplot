@@ -65,8 +65,6 @@
   /* ── vues ── */
   var V = SL ? [] : [
     { id: 'plan', lbl: 'Plan', ic: 'plan', els: ['#plan', '.plot-wrap'] },
-    // page lumière : les consignes et la setlist se font dans l'éditeur de setlist (rail « Setlist »), plus de page Consignes en double
-    { id: 'cons', lbl: 'Input list', ic: 'son', els: SON ? ['#son'] : [] },
     { id: 'route', lbl: 'Déroulé', ic: 'route', els: ['#route', '#changements'] },
     { id: 'patch', lbl: 'Patch', ic: 'patch', els: ['#patch', '#groupings'] },
     { id: 'mat', lbl: 'Matériel', ic: 'mat', els: ['#carte', '#liste', '#stock', '#types', '#modes'] }
@@ -88,13 +86,12 @@
   /* ── rail ── */
   var R = el('nav', { id: 'shRail', 'aria-label': 'Vues et outils' });
   B.insertBefore(R, B.firstChild);
-  el('div', { 'class': 'sh-brand', 'aria-hidden': 'true' }, R, X ? (X.short === 'Jack Jack' ? 'JJ' : 'TT') : (/toï toï|toi toi/i.test(document.title + ' ' + (($('h1') || {}).textContent || '')) ? 'TT' : 'JJ'));
+  el('div', { 'class': 'sh-brand', 'aria-hidden': 'true' }, R, 'PP');
   function ri(ic, lbl, act, attrs){ var b = el(attrs && attrs.href ? 'a' : 'button', Object.assign(attrs && attrs.href ? {} : { type: 'button' }, attrs || {}), R); b.className = 'sh-ri'; b.innerHTML = svg(ic) + '<span>' + esc(lbl) + '</span>'; if (act) b.addEventListener('click', act); return b; }
   V.forEach(function(v){ ri(v.ic, v.lbl, function(){ setView(v.id); }, { 'data-v': v.id }); });
   var base = (($('script[src*="ui.js"]') || {}).src || '').replace(/ui\.js[^/]*$/, '');
   if (!SL && window.PL && !VIS()){
 
-    ri('setl', 'Setlist', function(){ if (fire('setl')) return; location.href = base + 'setlist.html?k=' + encodeURIComponent(PL.KEY); });
   }
   if (SL){
     var bk = $('#back'); if (bk){ var a1 = ri('plan', 'Plan', null, { href: bk.getAttribute('href') }); bk.classList.add('sh-px'); }
@@ -104,13 +101,9 @@
   var RX = {};
   if (!SL && !VIS()){
     el('div', { 'class': 'sh-sep' }, R);
-    RX.inbox = ri('inbox', 'Fiches', function(){ fire('inbox'); });
     RX.cloud = ri('cloud', 'Soirées', function(){ fire('cloud'); });
-    RX.lib = ri('lib', 'Groupes', function(){ fire('lib'); });
   }
   el('div', { 'class': 'sh-sp' }, R);
-  // bascule lumière / son (Toï Toï) : en bas du menu principal
-  if (!SL && window.PL && !VIS() && X && X.short === 'Toï Toï'){ ri(SON ? 'lum' : 'son', SON ? 'Lumière' : 'Son', function(){ if (!fire('swap')) location.href = SON ? 'index.html' : 'son.html'; }); el('div', { 'class': 'sh-sep' }, R); }
   RX.theme = ri('theme', 'Thème', function(){ fire('theme'); setTimeout(railLabels, 50); });
   RX.lock = ri('lock', 'Régie', function(){ fire('lock'); });
   RX.help = ri('help', 'Aide', function(){ fire('help'); });
@@ -146,29 +139,17 @@
     window.addEventListener('online', netUpd); window.addEventListener('offline', netUpd); setInterval(netUpd, 60000); setTimeout(netUpd, 1500);
     if (!VIS()){
       var sm = menu('Partager ▾'); sm.s.className = 'sh-b go'; top.appendChild(sm.d);
-      [['share', '🔗 Lien du plan (régie)'], ['fiche', '📄 Fiche technique PDF'], ['form', '✉ Formulaire à envoyer au groupe']].forEach(function(x){ var b = el('button', { type: 'button' }, sm.b, x[1]); b.onclick = function(){ sm.d.removeAttribute('open'); fire(x[0]); }; });
-      if (X && X.soForm){ var qf = el('button', { type: 'button' }, sm.b, '▦ QR formulaire de la soirée'); qf.onclick = function(){ sm.d.removeAttribute('open'); soFormQR(); }; }
+      [['share', '🔗 Lien du plan (régie)'], ['fiche', '📄 Fiche technique PDF']].forEach(function(x){ var b = el('button', { type: 'button' }, sm.b, x[1]); b.onclick = function(){ sm.d.removeAttribute('open'); fire(x[0]); }; });
       if (X && !SON){ var rb = el('button', { type: 'button' }, sm.b, '🎭 Lien plateau (lecture seule)'); rb.onclick = function(){ sm.d.removeAttribute('open'); roLink(); }; }
     }
   }
-  function soFormQR(){ if (!X || !X.soForm) return; var f = X.soForm(); if (!f.groups.length){ X.toast('Ajoute d\'abord les groupes de la soirée.'); return; }
-    var bd = modal('Formulaire de la soirée' + (f.name ? ' « ' + f.name + ' »' : '') + (f.date ? ' — ' + fmtDate(f.date) : ''));
-    // message à envoyer avec le lien : l'aperçu du lien dans les messageries est le même pour toutes les soirées, le texte dit laquelle
-    var msg = 'Fiche lumière et setlist' + (f.name ? ' — ' + f.name : '') + (f.date ? ', ' + fmtDate(f.date) : '') + ' au ' + (f.short || 'Toï Toï') + ' : choisis ton groupe (' + f.groups.join(', ') + ') et remplis ta fiche.';
-    el('p', null, bd, 'Un seul QR code pour toute la soirée, à montrer pendant l\'installation ou les balances : chaque groupe choisit qui il est (' + f.groups.join(', ') + ') puis remplit sa fiche.');
-    var q = el('div', { style: 'background:#fff;padding:10px;border-radius:8px;max-width:360px;margin:8px auto' }, bd);
-    X.qr(f.url).then(function(svgTxt){ q.innerHTML = svgTxt; var sv = q.querySelector('svg'); if (sv){ sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.display = 'block'; } }, function(){ q.textContent = 'QR code indisponible hors ligne.'; });
-    var r = el('div', { 'class': 'sh-row' }, bd), c = el('button', { type: 'button', 'class': 'sh-b go' }, r, 'Copier le message et le lien'); c.onclick = function(){ copy(msg + '\n' + f.url, 'Message et lien du formulaire copiés.'); };
-    var cl = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Copier le lien seul'); cl.onclick = function(){ copy(f.url, 'Lien du formulaire de la soirée copié.'); };
-    var op = el('a', { 'class': 'sh-b', href: f.url, target: '_blank', rel: 'noopener' }, r, 'Ouvrir');
-    if (navigator.share){ var s = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Partager…'); s.onclick = function(){ navigator.share({ title: 'Fiche du groupe' + (f.name ? ' — ' + f.name : ''), text: msg, url: f.url }).catch(function(){}); }; } }
   function shiftDlg(){ var bd = modal('Décaler la soirée');
     el('p', null, bd, 'Tous les horaires bougent du même écart : balances, sets et feuille de route. Les heures qui passent minuit sont gérées.');
     var r = el('div', { 'class': 'sh-row', style: 'align-items:center;flex-wrap:wrap' }, bd), mi = el('input', { type: 'number', value: '15', step: '5', style: 'width:90px' }, r); el('span', null, r, 'minutes (négatif = avancer)');
     var q = el('div', { 'class': 'sh-row', style: 'flex-wrap:wrap' }, bd); [-30, -15, -5, 5, 15, 30, 60].forEach(function(v){ var b = el('button', { type: 'button', 'class': 'sh-b' }, q, (v > 0 ? '+' : '') + v); b.onclick = function(){ mi.value = v; }; });
     var opt = {}; [['bal', 'Balances'], ['set', 'Sets'], ['route', 'Feuille de route']].forEach(function(x){ var l = el('label', { style: 'display:flex;gap:6px;align-items:center' }, bd), c = el('input', { type: 'checkbox', checked: '' }, l); el('span', null, l, x[1]); opt[x[0]] = c; });
     var go = el('button', { type: 'button', 'class': 'sh-b go', style: 'margin-top:10px' }, bd, 'Décaler');
-    go.onclick = function(){ var v = +mi.value || 0; if (!v) return; var n = X.shift(v, { bal: opt.bal.checked, set: opt.set.checked, route: opt.route.checked }); closeAll(); X.toast(n + ' horaire' + (n > 1 ? 's' : '') + ' décalé' + (n > 1 ? 's' : '') + ' de ' + (v > 0 ? '+' : '') + v + ' min.' + (SON ? ' Pense à faire pareil côté lumière.' : ' Pense à faire pareil côté son.')); }; }
+    go.onclick = function(){ var v = +mi.value || 0; if (!v) return; var n = X.shift(v, { bal: opt.bal.checked, set: opt.set.checked, route: opt.route.checked }); closeAll(); X.toast(n + ' horaire' + (n > 1 ? 's' : '') + ' décalé' + (n > 1 ? 's' : '') + ' de ' + (v > 0 ? '+' : '') + v + ' min.'); }; }
   function roLink(){ if (!X) return; X.roLink().then(function(u){ var bd = modal('Lien plateau — lecture seule');
     el('p', null, bd, 'À envoyer à l\'équipe plateau : elle voit l\'implantation de chaque groupe de la soirée, sans pouvoir rien modifier ni enregistrer. Le lien est une photo du plan : renvoie-le si tu changes quelque chose.');
     var i = el('input', { readonly: '', value: u }, bd); i.onfocus = function(){ i.select(); };
@@ -180,21 +161,6 @@
   var bar = $('#soiree');
   if (bar && !SL){ var fr = el('div', { id: 'shFrise' }), hd = $('header'); if (hd) hd.parentNode.insertBefore(fr, hd.nextSibling); else B.insertBefore(fr, B.firstChild); fr.appendChild(bar); MO.observe(fr, { childList: true }); }
   function fmtDate(d){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return ''; try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch(e){ return d; } }
-  function relance(i){ if (!X) return; var f = X.form(i), bd = modal('Relancer « ' + (f.name || 'le groupe') + ' »');
-    var msg = 'Bonjour ' + (f.name || '') + ',\n\nPour préparer votre passage au ' + X.short + (f.date ? ' le ' + fmtDate(f.date) : '') + ', pouvez-vous remplir la fiche technique (input list, plan de scène, consignes lumière, setlist) ici :\n' + f.url + '\n\nÇa prend 5 minutes et ça nous évite les mauvaises surprises le jour J. Merci !';
-    el('p', null, bd, 'Message prêt à envoyer (mail, SMS, Messenger…). Le lien ouvre le formulaire déjà au nom du groupe.');
-    var ta = el('textarea', { rows: '9' }, bd); ta.value = msg;
-    var r = el('div', { 'class': 'sh-row' }, bd), c = el('button', { type: 'button', 'class': 'sh-b go' }, r, 'Copier le message'); c.onclick = function(){ copy(ta.value, 'Message copié.'); };
-    var c2 = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Copier le lien seul'); c2.onclick = function(){ copy(f.url, 'Lien du formulaire copié.'); };
-    if (navigator.share){ var s = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Partager…'); s.onclick = function(){ navigator.share({ text: ta.value }).catch(function(){}); }; }
-    var m = el('a', { 'class': 'sh-b', href: 'mailto:?subject=' + encodeURIComponent('Fiche technique — ' + X.short) + '&body=' + encodeURIComponent(msg) }, r, 'Mail…'); }
-  function changeover(i){ if (!X) return; var o = X.so(); if (!o) return; var a = o.groups[i], b = o.groups[i + 1]; var bd = modal('Changement ' + (a.name || 'groupe ' + (i + 1)) + ' → ' + (b.name || 'groupe ' + (i + 2)), 'sh-wide');
-    bd.innerHTML = X.chg(i) || '<p>Rien ne change entre ces deux groupes.</p>';   // HTML produit par extras.js (textes passés par esc)
-    var r = el('div', { 'class': 'sh-row' }, bd);
-    if (i > 0){ var p = el('button', { type: 'button', 'class': 'sh-b' }, r, '◀ Changement précédent'); p.onclick = function(){ changeover(i - 1); }; }
-    if (o.groups[i + 2]){ var n = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Changement suivant ▶'); n.onclick = function(){ changeover(i + 1); }; }
-    var g = el('button', { type: 'button', 'class': 'sh-b go' }, r, 'Aller au groupe « ' + (b.name || '') + ' »'); g.onclick = function(){ closeAll(); X.go(i + 1); }; }
-  var STL = { ok: '✓ Fiche', inb: '📥 À importer', wait: '⏳ Relancer' }, STT = { ok: 'Fiche reçue ou remplie : renvoyer le formulaire', inb: 'Fiche reçue sur la Freebox : ouvrir 📥 pour l\'importer', wait: 'Pas encore de fiche : message de relance prêt à envoyer' };
   var OPEN = null;
   function frise(){ if (!bar) return;
     if ($('.sh-fh', bar) && !Array.prototype.some.call(bar.children, function(k){ return k.classList.contains('so-t'); })) return;   // déjà mis en forme (pas de nouveau rendu de la soirée)
@@ -216,15 +182,12 @@
       if (X && X.dossier){ var dz = el('button', { type: 'button', title: 'Un seul PDF : horaires, feuille de route, plans, consignes et setlists, son, patch' }, ms.b, '📘 Dossier technique de la soirée'); dz.onclick = function(){ ms.d.removeAttribute('open'); X.dossier(); }; } }
     var cards = el('div', { 'class': 'sh-cards' }, bar);
     tabs.forEach(function(t, i){ var g = o ? o.groups[i] : { name: ($('#plGroup') || {}).value || 'Groupe 1' }, on = t.classList.contains('on') || tabs.length === 1;
-      if (i > 0 && o){ var ch = el('button', { type: 'button', 'class': 'sh-chg', title: 'Ce qui bouge sur le plateau entre « ' + (o.groups[i - 1].name || '') + ' » et « ' + (g.name || '') + ' »' }, cards, '⇄ Changement'); (function(k){ ch.onclick = function(){ changeover(k); }; })(i - 1); }
       var c = el('div', { 'class': 'sh-card' + (on ? ' on' : '') }, cards); c.appendChild(t);
       t.innerHTML = '<span class="sh-tm' + (g.set || g.bal ? '' : ' no') + '">' + esc(g.set ? 'Set ' + g.set : (g.bal ? 'Balance ' + g.bal : 'Sans horaire')) + '</span><b>' + (i + 1) + ' · ' + esc(g.name || 'Groupe ' + (i + 1)) + '</b>';
-      if (X && o){ var st = X.stat(g), sb = el('button', { type: 'button', 'class': 'sh-st ' + st, title: STT[st] }, c, STL[st]); sb.onclick = function(){ if (st === 'inb') fire('inbox'); else relance(i); }; }
       if (on){ var mg = menu('⋯'); mg.d.dataset.k = 'g'; mg.s.setAttribute('aria-label', 'Options du groupe'); c.appendChild(mg.d); el('div', { 'class': 'sh-mh' }, mg.b, 'Groupe « ' + (g.name || '') + ' »');
         if (ins.length >= 3){ var l0 = el('label', null, mg.b, 'Arrivée '); l0.appendChild(ins[0]); ins = ins.slice(1); } if (ins.length >= 2){ var l1 = el('label', null, mg.b, 'Balance '); l1.appendChild(ins[0]); var l2 = el('label', null, mg.b, 'Set '); l2.appendChild(ins[1]); }
         if (bPrev && bNext){ var rw = el('div', { 'class': 'sh-row' }, mg.b); bPrev.textContent = '◀ Avancer'; bNext.textContent = 'Reculer ▶'; rw.appendChild(bPrev); rw.appendChild(bNext); }
         if (bDup){ bDup.className = ''; mg.b.appendChild(bDup); }
-        if (X){ var fb = el('button', { type: 'button' }, mg.b, '✉ Formulaire / relance'); fb.onclick = function(){ relance(i); }; }
         if (bDel){ bDel.className = ''; bDel.style.color = '#A12A1F'; mg.b.appendChild(bDel); } }
     });
     if (bAdd){ bAdd.className = 'sh-add'; bAdd.textContent = '+ Groupe'; cards.appendChild(bAdd); }
@@ -314,11 +277,10 @@
     var A = [['Grill', '#tab-grill'], ['Sol', '#tab-sol'], ['Mode implantation sol', '#plToggle'], ['Éditer le grill', '#geBtn'], ['Exporter le plan en PNG', '#plExport'], ['Exporter le plan en CSV', '#plCsvOut'], ['Importer un CSV', '#plCsvIn'], ['Exporter le patch en CSV', '#patchCsv']];
     A.forEach(function(a){ var n = $(a[1]); if (n && !VIS()) L.push({ t: a[0], k: 'action', f: function(){ setView('plan', true); n.click(); } }); });
     if (!VIS()){
-      [['Fiche technique PDF', 'fiche'], ['Lien du plan (régie)', 'share'], ['Formulaire à envoyer au groupe', 'form'], ['Fiches reçues (Freebox)', 'inbox'], ['Soirées enregistrées', 'cloud'], ['Bibliothèque des groupes', 'lib'], ['Nouvelle soirée', 'newSo'], ['Setlist', 'setl']].forEach(function(a){ if (P[a[1]]()) L.push({ t: a[0], k: 'action', f: function(){ fire(a[1]); } }); });
+      [['Fiche technique PDF', 'fiche'], ['Lien du plan (régie)', 'share'], ['Soirées enregistrées', 'cloud'], ['Nouvelle soirée', 'newSo']].forEach(function(a){ if (P[a[1]]()) L.push({ t: a[0], k: 'action', f: function(){ fire(a[1]); } }); });
       if (X && !SON) L.push({ t: 'Lien plateau (lecture seule)', k: 'action', f: roLink });
-      if (X && X.soForm) L.push({ t: 'QR formulaire de la soirée', k: 'action', f: soFormQR });
       if (window.UI_TAB) L.push({ t: 'Historique des modifications (Oops)', k: 'action', f: function(){ setView('plan', true); tab('oops'); } });
-      var o = X && X.so(); if (o) o.groups.forEach(function(g, i){ L.push({ t: g.name || 'Groupe ' + (i + 1), k: 'groupe', f: function(){ X.go(i); } }); if (o.groups[i + 1]) L.push({ t: 'Changement ' + (g.name || '') + ' → ' + (o.groups[i + 1].name || ''), k: 'plateau', f: function(){ changeover(i); } }); });
+      var o = X && X.so(); if (o) o.groups.forEach(function(g, i){ L.push({ t: g.name || 'Groupe ' + (i + 1), k: 'groupe', f: function(){ X.go(i); } }); });
     }
     if (P.theme()) L.push({ t: 'Thème clair / sombre néon', k: 'action', f: function(){ fire('theme'); } });
     if (P.help()) L.push({ t: 'Visite guidée', k: 'aide', f: function(){ fire('help'); } });

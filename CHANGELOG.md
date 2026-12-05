@@ -2,6 +2,20 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-05 — v0.1 : fork et nettoyage
+
+### Nouveau projet : Pixel PatchPlot
+- Copie de jack-jack-lighting-plot, avec tout son historique, pour en faire un outil de plan de tubes LED pixel.
+- On garde : plan au sol et son éditeur, interface à panneaux, Oops, Ctrl+K, thème, soirées chiffrées, partage par lien et QR, fiche PDF, export MVR.
+- Retirés : setlist, mode concert, player audio, écoute, Ableton ; page son ; formulaires groupes, fiches reçues, bibliothèque des groupes ; consignes lumière ; changements de plateau ; feuille de route en lien ; visite guidée et démo ; page Toï Toï ; accès régie par mot de passe (tout le monde peut éditer).
+- Les données sont rangées à part de celles des autres sites edrig.github.io (stockage préfixé « pp: », cache hors ligne « pixelpatchplot- ») : rien ne se mélange avec le plan du Jack Jack.
+- Freebox débranchée par défaut (`config.js` vide) : à renseigner quand le stockage des projets aura sa propre adresse.
+- Le grill et le sol du Jack Jack restent comme plan d'exemple, en attendant le fond de plan importé (v0.2).
+
+---
+
+Historique de jack-jack-lighting-plot avant le fork :
+
 ## 2026-12-05
 
 ### Mode concert : rejoindre sans tout remettre au début
@@ -12,7 +26,7 @@ Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque
 - Le lien du formulaire de soirée porte le nom de la soirée (« Oktobeourfest 3 ») : il s'affiche en tête du formulaire et dans le titre de l'onglet.
 - « Copier le message et le lien » et « Partager… » envoient aussi un texte qui dit quelle soirée, quelle date et quels groupes : l'aperçu du lien dans les messageries, lui, reste le même pour toutes les soirées.
 
-## 2026-12-04
+### 2026-12-04
 
 ### Setlist : demandes de lumière mieux lues
 - Import d'une fiche : les demandes par morceau écrites dans les notes (« Lindalë : lumière Bleu ») sont rangées sur le bon morceau de la setlist (couleurs, effets, BPM). Cas de la fiche de Diaemus.
@@ -105,7 +119,7 @@ Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque
 ### Freebox
 - Copie de secours GitHub des soirées : à chaque enregistrement à la main, et au plus toutes les 10 min pour l'enregistrement automatique.
 
-## 2026-12-03
+### 2026-12-03
 
 ### Soirée en direct et accès invités (Freebox)
 - Enregistrement automatique sur la Freebox environ 2 s après chaque modif ; les autres appareils ouverts sur la soirée la reçoivent tout de suite. Indicateur « ● en direct ».
@@ -139,24 +153,24 @@ Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque
 - Recherche : sélection par ID façon console (101 thru 108, + et -) et combinée par nom (mac 250 & hd120).
 - Démo Toï Toï complète ; affichage revu pour téléphone et tablette, en portrait et en paysage.
 
-## 2026-12-02
+### 2026-12-02
 - Stockage régie sur la Freebox : soirées chiffrées, fiches et documents envoyés par les groupes (📥), notification ntfy à chaque fiche, stack Portainer.
 - Interface : rail des vues, frise de soirée, panneau Inspecteur / Oops / Calques, recherche Ctrl+K, lien plateau en lecture seule.
 - Recherche : groupings et familles grandMA3 ; un projecteur trouvé s'affiche sélectionné sur son plan.
 - Accès régie « Toï Toï seulement » ; chaque salle ne voit que ses soirées.
 - Sécurité : audit (échappements, validation des liens et fiches, mots de passe en session seulement, serveur Freebox durci, CSP partout).
 
-## 2026-12-01
+### 2026-12-01
 - Soirées : import de fiche, bibliothèque de groupes, formulaire groupe, conflits, mode concert, export console.
 - Accès régie : sans mot de passe, seulement le plan de base, les groupings et le patch.
 - Soirée vierge (🆕 Nouvelle), onglet Sol qui ouvre directement l'implantation du groupe.
 
-## 2026-11-30
+### 2026-11-30
 - Toï Toï : page plateau son séparée (input list, retours, stock, multis, stage boxes) ; changements de plateau (lignes laissées branchées, pré-câblées ou pré-installées).
 - Soirée multi-groupes, feuille de route, éléments permanents 📌.
 - Lumière : consignes et setlist par groupe, palette au doigt, adresse DMX libre proposée ; mode concert.
 - Lien partageable de l'implantation, QR code, fiche technique PDF, focus éditable, mode hors ligne.
 - Éditeur du grill, CSV patch + focus, export MVR grandMA3 (décor 3D de la salle), groupings console.
 
-## 2026-09
+### 2026-09
 - Première version du plan de feux interactif du Jack Jack.

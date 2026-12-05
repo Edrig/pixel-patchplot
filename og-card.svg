@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#F2EDE0"/>
   <rect x="30" y="30" width="1140" height="570" fill="none" stroke="#1C1408" stroke-width="4"/>
-  <text x="80" y="250" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#1C1408">Jack Jack</text>
-  <text x="80" y="340" font-family="Georgia, serif" font-size="56" font-style="italic" fill="#B8860B">Plan feu saison 26-27</text>
-  <text x="80" y="430" font-family="monospace" font-size="28" fill="#5C4A28">GRILL + SOL · PATCH DMX U1–U8 · GRADATEURS</text>
+  <text x="80" y="250" font-family="Georgia, serif" font-size="96" font-weight="700" fill="#1C1408">Pixel PatchPlot</text>
+  <text x="80" y="340" font-family="Georgia, serif" font-size="56" font-style="italic" fill="#B8860B">Plan de tubes LED</text>
+  <text x="80" y="430" font-family="monospace" font-size="28" fill="#5C4A28">IMPLANTATION · PIXELS · PATCH ART-NET · CÂBLAGE</text>
 </svg>

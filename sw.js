@@ -1,17 +1,17 @@
-/* Service worker : plans consultables hors ligne (Jack Jack + Toï Toï) */
-var V = 'plans-v172';
-var CORE = ['./', 'index.html', 'tour.js', 'extras.js', 'ui.js', 'ui.css', 'player.js', 'ecoute.js', 'route.html', 'son.js', 'ocr.js', 'fiche.js', 'qr.js', 'consignes.js', 'demo.js', 'regie.js', 'config.js', 'regie.json', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
-            'toitoi/', 'toitoi/index.html', 'toitoi/son.html', 'toitoi/groupe.html', 'setlist.html','groupe.html', 'toitoi/manifest.webmanifest'];
+/* Service worker : Pixel PatchPlot consultable hors ligne.
+   Même origine que les autres sites edrig.github.io : on ne touche qu'aux caches qui commencent par « pixelpatchplot- ». */
+var V = 'pixelpatchplot-v1';
+var CORE = ['./', 'index.html', 'extras.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(V).then(function(c){ return Promise.all(CORE.map(function(u){ return c.add(u).catch(function(){}); })).then(function(){
     // scripts versionnés appelés par les pages (extras.js?v=…) : en cache tout de suite, pour un rechargement instantané
-    return Promise.all(['index.html', 'toitoi/index.html', 'toitoi/son.html', 'setlist.html', 'groupe.html', 'toitoi/groupe.html'].map(function(pg){
+    return Promise.all(['index.html'].map(function(pg){
       return c.match(pg).then(function(m){ return m ? m.text() : ''; }).then(function(t){ var base = new URL(pg, self.registration.scope), re = /src="([^"]+\?v=\d+)"/g, x, l = [];
         while ((x = re.exec(t))) l.push(new URL(x[1], base).href); return Promise.all(l.map(function(u){ return c.add(u).catch(function(){}); })); }); })); }); })
     .then(function(){ return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e){
-  e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== V; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); }));
+  e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== V && k.indexOf('pixelpatchplot-') === 0; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); }));
 });
 // Stratégie de chargement :
 //  · scripts versionnés (?v=…), pdf.js, GDTF, icônes : cache d'abord (le ?v change à chaque mise en ligne) ;

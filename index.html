@@ -3,24 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://ntfy.sh https://bobbycorp.freeboxos.fr data: blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<script>/* même origine que les autres sites edrig.github.io : toutes les clés du stockage local sont préfixées « pp: » pour ne jamais lire ni écraser leurs données */(function(){try{var SP=Storage.prototype,G=SP.getItem,S=SP.setItem,R=SP.removeItem,P='pp:';function k(t,x){try{return t===window.localStorage?P+x:x;}catch(e){return x;}}SP.getItem=function(x){return G.call(this,k(this,x));};SP.setItem=function(x,v){return S.call(this,k(this,x),v);};SP.removeItem=function(x){return R.call(this,k(this,x));};}catch(e){}})();</script>
 <script>try{if(sessionStorage.getItem('so-open'))document.documentElement.classList.add('so-boot');}catch(e){}</script><style>.so-boot #plot-grill{visibility:hidden}</style>
-<script src="demo.js?v=2612050127"></script>
-<script>try{if(!(sessionStorage.getItem('demo-mode')==='1'||/[?&]visite\b/.test(location.search)||localStorage.getItem('regie-ok')==='1'))document.documentElement.classList.add('visitor');}catch(e){}</script><style>.visitor #stock,.visitor #carte,.visitor #liste,.visitor #types,.visitor #consignes,.visitor #route,.visitor #changements,.visitor #soiree,.visitor .lp-pal,.visitor #pltools,.visitor #plToggle,.visitor #ficheBtn,.visitor #plShare,.visitor #shareBtn,.visitor #geBtn,.visitor .cl-pan,.visitor .lib-pan,.visitor .son-tg,.visitor .nav a[href="#stock"],.visitor .nav a[href="#carte"],.visitor .nav a[href="#liste"],.visitor .nav a[href="#types"],.visitor .nav a[href="#consignes"],.visitor .nav a[href="#route"],.visitor .nav a[href="#changements"],.visitor .nav a[href="#son"],.visitor footer a[href="son.html"]{display:none!important}</style>
-<script src="regie.js?v=2612050127"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap"></noscript>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="description" content="Plan feu interactif du Jack Jack — saison 26-27 : grill et sol, patch DMX U1–U8. Cliquez un projecteur pour l'inspecter.">
-<meta property="og:title" content="Jack Jack — Plan feu saison 26-27">
-<meta property="og:description" content="Plan feu interactif (grill + sol) et patch DMX complet du Jack Jack.">
+<meta name="description" content="Pixel PatchPlot : plan d'implantation de tubes LED pixel, patch Art-Net / sACN, câblage et export vers le logiciel de mapping.">
+<meta property="og:title" content="Pixel PatchPlot">
+<meta property="og:description" content="Plan de tubes LED pixel : implantation, patch, câblage, export MadMapper.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://edrig.github.io/jack-jack-lighting-plot/">
-<meta property="og:image" content="https://edrig.github.io/jack-jack-lighting-plot/og-card.svg">
+<meta property="og:url" content="https://edrig.github.io/pixel-patchplot/">
+<meta property="og:image" content="https://edrig.github.io/pixel-patchplot/og-card.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1C1408">
-<title>Jack Jack — Plan feu saison 26-27</title>
+<title>Pixel PatchPlot — plan de tubes LED</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -201,7 +199,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612050127">
+<link rel="stylesheet" href="ui.css?v=2612050138">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -209,8 +207,8 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 <header>
 <div class="title-block">
   <div>
-    <h1 class="title-main">Jack Jack — <em>Plan feu saison 26-27</em></h1>
-    <div class="title-sub">Grill + sol · 8 univers DMX (U8 ×2 guest) · gradateurs · échelle 1/35 · date 09/25-26</div>
+    <h1 class="title-main">Pixel <em>PatchPlot</em></h1>
+    <div class="title-sub">Plan de tubes LED · v0.1 · plan d'exemple : Jack Jack (grill + sol)</div>
   </div>
   <div class="title-meta">
     Projecteurs DMX <span id="nDmx">—</span> &nbsp;·&nbsp; Circuits trad <span id="nGrad">—</span><br>
@@ -285,7 +283,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 </main>
 
 <footer style="padding:8px 16px;font-family:var(--fn);font-size:10px;color:var(--ink-light);text-align:center;border-top:1px solid var(--rule);background:var(--paper)">
-  Jack Jack — plan feu saison 26-27 · d'après PF Grill / PF Sol (09/25-26, 1/35) · fork de DaveHomeAssist/lansdowne-lighting-plot · <a href="toitoi/" style="color:inherit">plan de feux du Toï Toï Le Zinc</a>
+  Pixel PatchPlot · v0.1 · plan d'exemple : Jack Jack (PF Grill / PF Sol 09/25-26, 1/35) · tiré de <a href="https://github.com/Edrig/jack-jack-lighting-plot" style="color:inherit">jack-jack-lighting-plot</a>, lui-même fork de DaveHomeAssist/lansdowne-lighting-plot
 </footer>
 
 <script>
@@ -666,7 +664,7 @@ Object.keys(T).forEach(function(k){
   document.getElementById('grpt').innerHTML=h;})();
 
 // ── MODE IMPLANTATION SOL ──
-var PL={msel:[],marks:true,on:false,items:[],sel:-1,layer:null,KEY:'jj-implantation-sol'};
+var PL={msel:[],marks:true,on:false,items:[],sel:-1,layer:null,KEY:'pp-implantation-sol'};
 var PLTYPES=['ledbeam','painte','quad','funstripe','csm','tenore','beamspot','nonabeam','atomic','acl','versa','par64','pc650','pc1000','dec','quartz','smoke','ext'];
 function plBase(){return F.filter(function(f){return f.v==='sol';}).map(function(f){
   // latéraux sol : COLORado à la place des PAR trad (circuits 7/8/9 et 16/17/18)
@@ -1043,11 +1041,11 @@ var THEME=(function(){
   function set(dark){on=dark;document.body.classList.toggle('dark',dark);tree(document.body,dark);
     if(dark)obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['fill','stroke','style']});else obs.disconnect();
     var b=document.getElementById('themeBtn');if(b)b.textContent=dark?'☀ Clair':'☾ Sombre néon';
-    try{localStorage.setItem('jj-theme',dark?'dark':'light');}catch(e){}}
+    try{localStorage.setItem('pp-theme',dark?'dark':'light');}catch(e){}}
   return {set:set,toLight:function(root){tree(root,false);},isDark:function(){return on;}};
 })();
 document.getElementById('themeBtn').onclick=function(){THEME.set(!THEME.isDark());};
-try{if(localStorage.getItem('jj-theme')==='dark')THEME.set(true);}catch(e){}
+try{if(localStorage.getItem('pp-theme')==='dark')THEME.set(true);}catch(e){}
 
 // bascule focus
 (function(){var cb=document.getElementById('focusTgl');var k='focus-on';try{cb.checked=localStorage.getItem(k)==='1';}catch(e){cb.checked=false;}
@@ -1117,10 +1115,8 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="consignes.js?v=2612050127"></script>
-<script src="config.js?v=2612050127"></script>
-<script src="extras.js?v=2612050127"></script>
-<script src="ui.js?v=2612050127"></script>
-<script src="tour.js?v=2612050127"></script>
+<script src="config.js?v=2612050138"></script>
+<script src="extras.js?v=2612050138"></script>
+<script src="ui.js?v=2612050138"></script>
 </body>
 </html>
