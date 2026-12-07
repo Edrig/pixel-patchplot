@@ -4,6 +4,13 @@ Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque
 
 ## 2026-12-07 — v0.2 (début) : tubes et pixels
 
+### Ruban LED en tracé libre
+- 〰 Tracer un ruban (mode implantation) : un clic par point, aimanté à 5 cm ; double-clic ou Entrée pour terminer, Retour arrière pour retirer le dernier point, Échap pour annuler.
+- Inspecteur : densité (LED/m), LED par pixel, coupe tous les N LED, canaux par pixel, coins (coupe + soudure ou ruban plié), sens des pixels.
+- Calcul en direct : longueur tracée, LED gardées (arrondi au dernier point de coupe), pixels, canaux, reste à couper en mm, nombre de soudures aux coins, alerte au-delà d'un univers.
+- Les points se déplacent en glissant les ronds blancs du ruban sélectionné ; double-clic sur un rond pour le retirer. Le ruban se déplace et tourne comme un tube.
+- Un nouveau ruban reprend les réglages du dernier posé (même rouleau).
+
 ### Fond de plan importé
 - 🗺 Fond de plan (à côté de « Mode implantation sol ») : importer un plan de salle en PDF (première page) ou en image.
 - 📏 Mettre à l'échelle : cliquer les deux bouts d'une cote connue, donner sa longueur en mètres. ✥ Déplacer pour caler le fond, réglage de l'opacité.

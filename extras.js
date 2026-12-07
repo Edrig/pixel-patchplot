@@ -1103,7 +1103,7 @@
 
   /* ════════ 12. IMPLANTATION LUMIÈRE AU DOIGT : palette + adresse libre ════════ */
   if (window.PAGE_MODE !== 'son' && window.PLTYPES && $('#plAdd')){
-    function fpOf(f){ var ty = T[f.t] || {}; if (ty.tube) return Math.max(1, Math.round(+f.px || ty.tube.px || 1) * (+f.cpp || ty.tube.cpp || 3)); return Math.max(ty.fp || 1, 1); }   // tube : pixels × canaux par pixel
+    function fpOf(f){ var ty = T[f.t] || {}; if (ty.tube) return Math.max(1, Math.round(+f.px || ty.tube.px || 1) * (+f.cpp || ty.tube.cpp || 3)); if (ty.ruban) return Math.max(1, Math.round(+f.px || 1) * (+f.cpp || 3)); return Math.max(ty.fp || 1, 1); }   // tube : pixels × canaux par pixel
     function isGrad(it){ return it.uni === 'G' || (T[it.t] && T[it.t].mode === 'Gradateur'); }
     function occ(self){ var o = [], c = {};
       F.filter(function(f){ return f.v === 'grill'; }).concat(PL.items.filter(function(it){ return it !== self && it.t !== 'ext'; })).forEach(function(f){
@@ -1570,7 +1570,7 @@
   if (window.PAGE_MODE === 'son'){ var _sr7 = soRender; soRender = function(){ _sr7(); var a = el('a', { 'class': 'so-sl', href: BASE + 'setlist.html?k=' + encodeURIComponent(PL.KEY.replace('son-plateau', 'implantation-sol')) + '&v=son', title: 'Setlist du groupe, vue son : notes, effets, mutes, playback, événements minutés' }, soBar); a.textContent = '🎚 Setlist'; }; soRender();
     el('style', null, document.head).textContent = '.so-sl{font:12px var(--fn,monospace);padding:5px 10px;border:1px solid #00695C;color:#00695C;border-radius:3px;text-decoration:none}'; }
   /* ════════ 18. PRÉPARER POUR CE SOIR (HORS LIGNE) ════════ */
-  var OFF_FILES = ['', 'index.html', 'extras.js', 'fond.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+  var OFF_FILES = ['', 'index.html', 'extras.js', 'fond.js', 'ruban.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
   function offPrep(){
     var old = $('.off-pan'); if (old){ old.remove(); return; }
     var p = el('div', { 'class': 'off-pan lib-pan' }), bar = $('#soiree'); bar.parentNode.insertBefore(p, bar.nextSibling);
@@ -1640,7 +1640,10 @@
   var CL_ID = /^[A-Za-z0-9_-]{1,32}$/, CL_NUM = { x: 1, y: 1, rot: 1 };
   function cleanFlat(o, num){ var c = {}; Object.keys(o).forEach(function(k){ var v = o[k]; if (v !== null && typeof v === 'object') return;
       if (CL_NUM[k] || (num && num[k])) c[k] = +v || 0; else if (k === 'uid' || k === 'lk' || k === 'mu'){ if (typeof v === 'string' && CL_ID.test(v)) c[k] = v; } else c[k] = typeof v === 'string' ? v.slice(0, 500) : v; }); return c; }
-  function cleanItems(L){ return (Array.isArray(L) ? L : []).filter(function(it){ return it && typeof it === 'object' && typeof it.t === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(it.t); }).map(function(it){ return cleanFlat(it); }); }
+  function cleanItems(L){ return (Array.isArray(L) ? L : []).filter(function(it){ return it && typeof it === 'object' && typeof it.t === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(it.t); }).map(function(it){ var c = cleanFlat(it);
+    // tracé d'un ruban : liste de points [x, y] (nombres finis, 500 au plus)
+    if (Array.isArray(it.pts)) c.pts = it.pts.slice(0, 500).filter(function(p){ return Array.isArray(p) && p.length === 2 && isFinite(+p[0]) && isFinite(+p[1]) && Math.abs(+p[0]) < 1e5 && Math.abs(+p[1]) < 1e5; }).map(function(p){ return [+p[0], +p[1]]; });
+    return c; }); }
   function cleanSon(s){ if (!s || typeof s !== 'object') return s == null ? s : null;
     var ok = function(x){ return x && typeof x === 'object'; };
     s.inputs = (Array.isArray(s.inputs) ? s.inputs : []).filter(ok).map(function(x){ return cleanFlat(x); });
