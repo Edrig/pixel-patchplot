@@ -2,6 +2,18 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-07 — v0.3 : patch et câblage
+
+### 🔌 Patch & câblage
+- Contrôleurs pixel (Art-Net ou sACN) posés sur le plan (📍 Placer, ou glisser en mode implantation) : nombre de sorties, pixels max par sortie, distance max jusqu'au 1er pixel, univers de départ, hauteur.
+- ✚ Chaîner : pour chaque sortie, cliquer les éléments dans l'ordre du câblage (re-clic = retirer) ; ⌫ vide la chaîne.
+- ⚡ Patcher : chaque sortie part sur un univers neuf ; un élément n'est jamais coupé entre deux univers, sauf s'il dépasse 512 canaux (coupé entre deux pixels, sur plusieurs univers).
+- Alertes par sortie : trop de pixels, 1er pixel trop loin du contrôleur (relais de signal), RGB et RGBW mélangés, plus de 10 tubes Astera par PowerBox ; éléments pas encore câblés.
+- Bilan : pixels, câble data (du contrôleur au 1er pixel, puis de la fin d'un élément au début du suivant, en 3D, +10 %), watts par sortie et au total, nombre d'alimentations avec la marge, réinjections des rubans (⚡ sur le plan).
+- Fiche matériel du projet : puissance des alims, marge, W/m du ruban et des tubes maison, W par LED des éléments custom, longueur max sans réinjection.
+- Chaînes dessinées sur le plan, en rouge quand une sortie a une alerte. Univers 10 à 128 avec leur couleur.
+- Inspecteur : chaîne, univers et adresses de l'élément (sur plusieurs univers s'il le faut), watts.
+
 ## 2026-12-07 — v0.2 : tubes, ruban, custom, fond de plan et vues
 
 ### Vues Face, Côté et 3D

@@ -1,0 +1,198 @@
+/* Patch et câblage des pixels (v0.3)
+   - contrôleurs (nœuds Art-Net / sACN) posés sur le plan, chacun avec ses sorties ;
+   - une chaîne data par sortie : les éléments dans l'ordre du câblage (clic sur le plan) ;
+   - patch automatique : chaque sortie part sur un univers neuf, un élément n'est jamais coupé entre deux univers
+     sauf s'il dépasse 512 canaux (il est alors coupé entre deux pixels) ;
+   - contrôles : pixels par sortie, distance contrôleur → 1er pixel, RGB et RGBW mélangés, PowerBox Astera ;
+   - bilan : câble data, watts par sortie, nombre d'alimentations, réinjections des rubans.
+   Tout est gardé avec le projet (clé PL.KEY + '-cablage'). */
+(function(){
+  'use strict';
+  if (typeof PL === 'undefined' || typeof pxWorld !== 'function' || !svgs || !svgs.sol) return;
+  var NS = 'http://www.w3.org/2000/svg', SOL = svgs.sol;
+  var DEF_MAT = { alimW: 320, marge: 20, wm: 14.4, wled: 0.3, rmax: 5 };
+  var OUTC = ['#E65100', '#1565C0', '#2E7D32', '#AD1457', '#6A1B9A', '#00838F', '#9E9D24', '#4E342E'];
+  function $(s, r){ return (r || document).querySelector(s); }
+  function el(tag, attrs, parent, text){ var n = document.createElement(tag); for (var k in attrs || {}) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; }
+  function sv(tag, a, p){ var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; }
+  function fr(v, d){ return (Math.round(v * Math.pow(10, d || 1)) / Math.pow(10, d || 1)).toString().replace('.', ','); }
+  function pad3(n){ return String(n).padStart(3, '0'); }
+
+  /* ── données du projet ── */
+  var C = null;
+  function key(){ return PL.KEY + '-cablage'; }
+  function load(){ try { C = JSON.parse(localStorage.getItem(key()) || 'null'); } catch(e){ C = null; }
+    if (!C || typeof C !== 'object') C = {};
+    C.nodes = (Array.isArray(C.nodes) ? C.nodes : []).filter(function(n){ return n && /^[a-z0-9]{3,12}$/.test(n.id); }).map(function(n){
+      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', x: +n.x || OX, y: +n.y || OY, z: +n.z || 0 }; });
+    C.ch = (C.ch && typeof C.ch === 'object') ? C.ch : {};
+    Object.keys(C.ch).forEach(function(k){ if (!/^[a-z0-9]{3,12}:\d{1,2}$/.test(k) || !Array.isArray(C.ch[k])) delete C.ch[k]; else C.ch[k] = C.ch[k].filter(function(u){ return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }); });
+    C.mat = Object.assign({}, DEF_MAT, C.mat || {}); Object.keys(DEF_MAT).forEach(function(k){ C.mat[k] = Math.max(0, +C.mat[k] || DEF_MAT[k]); }); }
+  function save(){ try { localStorage.setItem(key(), JSON.stringify(C)); } catch(e){} }
+  function uid(it){ if (!it.uid) it.uid = 'p' + Math.random().toString(36).slice(2, 10); return it.uid; }
+  function byUid(u){ return PL.items.find(function(it){ return it.uid === u; }); }
+  function pixelEl(it){ var ty = T[it.t]; return ty && (ty.tube || ty.ruban || it.t === 'custom'); }
+  function nPx(it){ var ty = T[it.t] || {}; if (ty.tube) return Math.max(1, Math.round(+it.px || ty.tube.px)); if (it.t === 'ruban') return rbCalc(it).px; if (it.t === 'custom') return cuLeds(it).length; return 0; }
+  function cpp(it){ var ty = T[it.t] || {}; return +it.cpp || (ty.tube && ty.tube.cpp) || 3; }
+  function watts(it){ var ty = T[it.t] || {}, m = C.mat;
+    if (ty.tube) return it.t === 'tubepx' ? (+it.len || ty.tube.len) * m.wm : ty.tube.w;
+    if (it.t === 'ruban') return rbCalc(it).len * m.wm;
+    if (it.t === 'custom') return cuLeds(it).length * m.wled; return 0; }
+  function isAstera(it){ return ['titan', 'helios', 'hyperion'].indexOf(it.t) >= 0; }
+  function nodeW(n){ return [(n.x - OX) / PPM, (n.y - OY) / PPM, n.z || 0]; }
+  function d3(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+  function chain(n, o){ return (C.ch[n.id + ':' + o] || []).map(byUid).filter(Boolean); }
+  function whereIs(it){ var u = it.uid, r = null; Object.keys(C.ch).forEach(function(k){ if (C.ch[k].indexOf(u) >= 0) r = k; }); return r; }
+
+  /* ── calcul : patch + contrôles + bilan ── */
+  function compute(apply){ var res = { outs: [], alerts: [], totW: 0, totPx: 0, totCable: 0 };
+    C.nodes.forEach(function(n, ni){ var u = n.u0;
+      for (var o = 1; o <= n.outs; o++){ var L = chain(n, o); if (!L.length) continue;
+        var r = { n: n, o: o, items: L, px: 0, ch: 0, w: 0, cable: 0, u0: u, u1: u, alerts: [], color: OUTC[(ni * 3 + o - 1) % OUTC.length] };
+        var ch = 1, kinds = {}, prev = nodeW(n), ast = 0;
+        L.forEach(function(it, i){ var np = nPx(it), cp = cpp(it), fp = np * cp, P = pxWorld(it);
+          r.px += np; r.ch += fp; r.w += watts(it); kinds[cp] = 1; if (isAstera(it)) ast++;
+          if (P.length){ var dd = d3(prev, P[0]); r.cable += dd; if (i === 0) r.d1 = dd; prev = P[P.length - 1]; }
+          if (!fp) return;
+          var parts = [];
+          if (fp <= 512){ if (ch + fp - 1 > 512){ u++; ch = 1; } parts.push([u, ch, 0, np]); ch += fp; }
+          else { if (ch > 1){ u++; ch = 1; } var per = Math.floor(512 / cp), done = 0; while (done < np){ var k = Math.min(per, np - done); parts.push([u, 1, done, k]); done += k; if (done < np){ u++; } else ch = 1 + k * cp; } }
+          if (ch > 512){ u++; ch = 1; }
+          if (apply){ it.addr = parts[0][0] + '.' + pad3(parts[0][1]); it.uni = Math.min(128, parts[0][0]); if (parts.length > 1) it.uparts = parts; else delete it.uparts; it.chain = n.nom + ' · ' + o; } });
+        r.u1 = ch === 1 && u > r.u0 ? u - 1 : u;
+        if (r.px > n.pxmax) r.alerts.push(r.px + ' pixels pour ' + n.pxmax + ' max par sortie : couper sur une autre sortie');
+        if (n.dmax && r.d1 > n.dmax) r.alerts.push('1er pixel à ' + fr(r.d1) + ' m du contrôleur (max ' + fr(n.dmax) + ' m) : ajouter un relais de signal');
+        if (Object.keys(kinds).length > 1) r.alerts.push('RGB et RGBW mélangés sur la même sortie');
+        if (ast > 10) r.alerts.push(ast + ' tubes Astera : 10 au plus par PowerBox');
+        res.outs.push(r); res.totW += r.w; res.totPx += r.px; res.totCable += r.cable;
+        u = r.u1 + 1; }   // chaque sortie part sur un univers neuf
+    });
+    var wired = {}; Object.keys(C.ch).forEach(function(k){ C.ch[k].forEach(function(x){ wired[x] = 1; }); });
+    res.free = PL.items.filter(function(it){ return pixelEl(it) && !wired[it.uid]; });
+    res.alims = res.totW ? Math.ceil(res.totW * (1 + C.mat.marge / 100) / C.mat.alimW) : 0;
+    res.inj = PL.items.filter(function(it){ return it.t === 'ruban'; }).map(function(it){ var L = rbCalc(it).len; return { it: it, n: C.mat.rmax ? Math.max(0, Math.ceil(L / C.mat.rmax) - 1) : 0 }; });
+    return res; }
+
+  /* ── dessin sur le plan sol : contrôleurs, chaînes, réinjections ── */
+  function drawLayer(){ var old = SOL.querySelector('#pp-cablage'); if (old) old.remove(); if (!C || (!C.nodes.length && !SHOW_INJ())) return;
+    var g = sv('g', { id: 'pp-cablage' }, SOL), res = compute(false);
+    function toPlan(p){ return [OX + p[0] * PPM, OY + p[1] * PPM]; }
+    res.outs.forEach(function(r){ var pts = [[r.n.x, r.n.y]];
+      r.items.forEach(function(it){ var P = pxWorld(it); if (!P.length) return; pts.push(toPlan(P[0])); pts.push(toPlan(P[P.length - 1])); });
+      // câble : du contrôleur au 1er pixel, puis du dernier pixel d'un élément au 1er du suivant
+      for (var i = 0; i + 1 < pts.length; i += 2){ var a = pts[i], b = pts[i + 1]; sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: r.alerts.length ? '#C62828' : r.color, 'stroke-width': 1.6, 'stroke-dasharray': '6 3', 'pointer-events': 'none' }, g); }
+      if (pts[1]){ var t = sv('text', { x: (pts[0][0] + pts[1][0]) / 2, y: (pts[0][1] + pts[1][1]) / 2 - 3, 'font-family': 'DM Mono, monospace', 'font-size': 9, fill: r.color, 'text-anchor': 'middle', 'pointer-events': 'none' }, g); t.textContent = r.n.nom + '·' + r.o; } });
+    C.nodes.forEach(function(n){ var b = sv('g', { 'class': 'pp-node', 'data-id': n.id }, g);
+      sv('rect', { x: n.x - 11, y: n.y - 8, width: 22, height: 16, rx: 2, fill: '#1C1A2B', stroke: '#C9A227', 'stroke-width': 1.2 }, b);
+      var t = sv('text', { x: n.x, y: n.y + 3.5, 'font-family': 'DM Mono, monospace', 'font-size': 9, fill: '#F2EDE0', 'text-anchor': 'middle' }, b); t.textContent = n.nom.slice(0, 4);
+      b.addEventListener('pointerdown', function(ev){ if (!PL.on) return; ev.stopPropagation(); ev.preventDefault(); var moved = false;
+        function mv(e2){ moved = true; var p = svgPt(e2); n.x = Math.round(p.x); n.y = Math.round(p.y); drawLayer(); }
+        function up(){ window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved){ save(); refresh(); } }
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }); });
+    if (SHOW_INJ()) res.inj.forEach(function(j){ if (!j.n) return; var it = j.it, P = rbPts(it), step = C.mat.rmax * PPM;
+      for (var k = 1; k <= j.n; k++){ var q = rbAt(P, k * step); sv('circle', { cx: q[0], cy: q[1], r: 4, fill: '#FFC107', stroke: '#1C1408', 'stroke-width': 0.8, 'pointer-events': 'none' }, g);
+        var tt = sv('text', { x: q[0], y: q[1] - 6, 'font-family': 'DM Mono, monospace', 'font-size': 8, fill: '#8B6A00', 'text-anchor': 'middle', 'pointer-events': 'none' }, g); tt.textContent = '⚡'; } }); }
+  function SHOW_INJ(){ return PL.items.some(function(it){ return it.t === 'ruban'; }); }
+  var _pdC = plDraw; plDraw = function(){ var r = _pdC.apply(this, arguments); if (PL.on) drawLayer(); else { var o = SOL.querySelector('#pp-cablage'); if (o) o.remove(); } return r; };
+
+  /* ── mode « chaîner » : clic sur les éléments dans l'ordre du câblage ── */
+  var LINK = null;   // { k: 'id:o' }
+  function nearest(p){ var best = null, bd = 30;
+    PL.items.forEach(function(it){ if (!pixelEl(it)) return; pxWorld(it).forEach(function(q){ var x = OX + q[0] * PPM, y = OY + q[1] * PPM, d = Math.hypot(x - p.x, y - p.y); if (d < bd){ bd = d; best = it; } }); });
+    return best; }
+  function onLink(ev){ if (!LINK) return; ev.stopPropagation(); ev.preventDefault();
+    var it = nearest(svgPt(ev)); if (!it) return; var u = uid(it), w = whereIs(it);
+    if (w === LINK.k){ C.ch[w] = C.ch[w].filter(function(x){ return x !== u; }); }   // deuxième clic : on le retire
+    else { if (w) C.ch[w] = C.ch[w].filter(function(x){ return x !== u; }); (C.ch[LINK.k] = C.ch[LINK.k] || []).push(u); }
+    save(); plSave(); plDraw(); refresh(); }
+  function stopClick(ev){ if (LINK || PLACE){ ev.stopPropagation(); ev.preventDefault(); } }
+  function startLink(k){ stopModes(); LINK = { k: k }; document.documentElement.classList.add('pp-link'); if (!PL.on){ show('sol'); plSet(true); }
+    SOL.addEventListener('pointerdown', onLink, true); SOL.addEventListener('click', stopClick, true); refresh(); }
+  var PLACE = null;
+  function onPlace(ev){ if (!PLACE) return; ev.stopPropagation(); ev.preventDefault(); var p = svgPt(ev), n = C.nodes.find(function(x){ return x.id === PLACE; });
+    if (n){ n.x = Math.round(p.x); n.y = Math.round(p.y); save(); } stopModes(); plDraw(); refresh(); }
+  function startPlace(id){ stopModes(); PLACE = id; document.documentElement.classList.add('pp-link'); if (!PL.on){ show('sol'); plSet(true); }
+    SOL.addEventListener('pointerdown', onPlace, true); SOL.addEventListener('click', stopClick, true); refresh(); }
+  function stopModes(){ LINK = null; PLACE = null; document.documentElement.classList.remove('pp-link');
+    SOL.removeEventListener('pointerdown', onLink, true); SOL.removeEventListener('pointerdown', onPlace, true); setTimeout(function(){ SOL.removeEventListener('click', stopClick, true); }, 0); }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && (LINK || PLACE)){ stopModes(); refresh(); } });
+
+  /* ── panneau ── */
+  var st = document.createElement('style');
+  st.textContent = '#ppPan{position:fixed;z-index:7000;right:16px;top:110px;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 140px);overflow:auto;background:var(--paper,#F2EDE0);color:var(--ink,#1C1408);border:1px solid var(--ink,#1C1408);border-radius:8px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font:12px var(--fn,monospace);display:grid;gap:7px}'
+    + '#ppPan h3{font:600 14px var(--fb,sans-serif);display:flex;justify-content:space-between;align-items:center}#ppPan h4{font:600 11px var(--fn,monospace);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-mid,#5C4A28);margin-top:8px;border-top:1px solid var(--rule,#C8B888);padding-top:8px}'
+    + '#ppPan button{font:12px var(--fn,monospace);padding:5px 8px;border:1px solid var(--rule,#C8B888);border-radius:5px;background:transparent;color:inherit;cursor:pointer}#ppPan button.go{background:var(--ink,#1C1408);color:var(--paper,#F2EDE0);border-color:var(--ink,#1C1408)}#ppPan button.on{background:#C9A227;color:#1C1408;border-color:#C9A227}'
+    + '#ppPan .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#ppPan .node{border:1px solid var(--rule,#C8B888);border-radius:6px;padding:7px;display:grid;gap:5px}#ppPan label{display:flex;gap:5px;align-items:center}#ppPan input[type=number]{width:64px;font:12px var(--fn,monospace);padding:3px}#ppPan input[type=text]{width:110px;font:12px var(--fn,monospace);padding:3px}'
+    + '#ppPan .out{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:11px}#ppPan .out i{width:10px;height:10px;border-radius:2px;display:inline-block}#ppPan .al{color:#C62828}#ppPan .ok{color:#1A6B1A}#ppPan .mut{color:var(--ink-mid,#5C4A28)}'
+    + '.pp-link #plot-sol{cursor:copy}@media (max-width:700px){#ppPan{top:auto;bottom:76px;max-height:calc(100vh - 170px)}}';
+  document.head.appendChild(st);
+  function refresh(){ if ($('#ppPan')) panel(true); }
+  function num(parent, lbl, val, on, attrs){ var l = el('label', null, parent); el('span', null, l, lbl); var i = el('input', Object.assign({ type: 'number', value: String(val) }, attrs || {}), l); i.addEventListener('change', function(){ on(i.value); save(); plDraw(); refresh(); }); return i; }
+  function panel(keepScroll){ var old = $('#ppPan'), sc = old && keepScroll ? old.scrollTop : 0; if (old) old.remove();
+    var p = el('div', { id: 'ppPan', role: 'dialog', 'aria-label': 'Patch et câblage' }, document.body), res = compute(false);
+    var h = el('h3', null, p, 'Patch et câblage'), x = el('button', { type: 'button', 'aria-label': 'Fermer' }, h, '✕'); x.onclick = close;
+    if (LINK || PLACE){ var m = el('div', { 'class': 'row', role: 'status' }, p); m.style.cssText = 'background:#1C1A2B;color:#EDE9FF;padding:7px;border-radius:6px';
+      el('span', null, m, LINK ? 'Clique les éléments dans l\'ordre du câblage (re-clic = retirer). ' : 'Clique sur le plan pour poser le contrôleur.'); var f = el('button', { type: 'button', 'class': 'on' }, m, 'Terminer'); f.onclick = function(){ stopModes(); refresh(); }; }
+    el('h4', null, p, 'Contrôleurs');
+    if (!C.nodes.length) el('div', { 'class': 'mut' }, p, 'Ajoute un contrôleur pixel (nœud Art-Net / sACN), puis chaîne les éléments sortie par sortie.');
+    C.nodes.forEach(function(n, ni){ var b = el('div', { 'class': 'node' }, p);
+      var r1 = el('div', { 'class': 'row' }, b), nm = el('input', { type: 'text', value: n.nom, maxlength: '30', 'aria-label': 'Nom du contrôleur' }, r1); nm.onchange = function(){ n.nom = nm.value.trim().slice(0, 30) || 'Contrôleur'; save(); plDraw(); refresh(); };
+      var ps = el('select', { 'aria-label': 'Protocole' }, r1); [['artnet', 'Art-Net'], ['sacn', 'sACN']].forEach(function(o){ el('option', { value: o[0] }, ps, o[1]); }); ps.value = n.proto; ps.onchange = function(){ n.proto = ps.value; save(); refresh(); };
+      var pl = el('button', { type: 'button', 'class': PLACE === n.id ? 'on' : '' }, r1, '📍 Placer'); pl.onclick = function(){ if (PLACE === n.id){ stopModes(); refresh(); } else startPlace(n.id); };
+      var dl = el('button', { type: 'button', title: 'Retirer ce contrôleur et ses chaînes' }, r1, '🗑'); dl.onclick = function(){ C.nodes = C.nodes.filter(function(z){ return z !== n; }); Object.keys(C.ch).forEach(function(k){ if (k.indexOf(n.id + ':') === 0) delete C.ch[k]; }); save(); plDraw(); refresh(); };
+      var r2 = el('div', { 'class': 'row' }, b);
+      num(r2, 'Sorties', n.outs, function(v){ n.outs = Math.min(64, Math.max(1, Math.round(+v) || 1)); }, { min: '1', max: '64' });
+      num(r2, 'Px/sortie', n.pxmax, function(v){ n.pxmax = Math.max(1, Math.round(+v) || 680); }, { min: '1' });
+      num(r2, 'Dist. max (m)', n.dmax, function(v){ n.dmax = Math.max(0, +v || 0); }, { min: '0', step: '0.5', title: '0 = pas de contrôle' });
+      num(r2, 'Univers départ', n.u0, function(v){ n.u0 = Math.min(128, Math.max(1, Math.round(+v) || 1)); }, { min: '1', max: '128' });
+      num(r2, 'Hauteur (m)', n.z, function(v){ n.z = +v || 0; }, { step: '0.1' });
+      for (var o = 1; o <= n.outs; o++) (function(o){ var k = n.id + ':' + o, r = res.outs.find(function(z){ return z.n === n && z.o === o; }), row = el('div', { 'class': 'out' }, b);
+        var sw = el('i', null, row); sw.style.background = r ? r.color : 'var(--rule,#C8B888)';
+        var tx = el('span', null, row);
+        if (r){ tx.textContent = 'Sortie ' + o + ' · ' + r.items.length + ' él. · ' + r.px + ' px · U' + r.u0 + (r.u1 > r.u0 ? '–' + r.u1 : '') + ' · ' + fr(r.cable) + ' m data · ' + Math.round(r.w) + ' W';
+          r.alerts.forEach(function(a){ el('div', { 'class': 'al' }, tx, '⚠ ' + a); }); }
+        else tx.textContent = 'Sortie ' + o + ' · vide';
+        var bt = el('div', { 'class': 'row' }, row), c = el('button', { type: 'button', 'class': LINK && LINK.k === k ? 'on' : '' }, bt, LINK && LINK.k === k ? '✓' : '✚ Chaîner');
+        c.onclick = function(){ if (LINK && LINK.k === k){ stopModes(); refresh(); } else startLink(k); };
+        if (C.ch[k] && C.ch[k].length){ var v = el('button', { type: 'button', title: 'Vider la chaîne' }, bt, '⌫'); v.onclick = function(){ delete C.ch[k]; save(); plDraw(); refresh(); }; } })(o);
+    });
+    var ad = el('div', { 'class': 'row' }, p), ab = el('button', { type: 'button' }, ad, '+ Contrôleur'); ab.onclick = function(){
+      var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', nm = L[C.nodes.length % 26] || 'N', last = C.nodes[C.nodes.length - 1], u0 = 1;
+      if (last){ var r = compute(false), mx = last.u0; r.outs.forEach(function(z){ if (z.n === last) mx = Math.max(mx, z.u1); }); u0 = mx + 1; }
+      var vb = SOL.viewBox.baseVal; C.nodes.push({ id: Math.random().toString(36).slice(2, 9), nom: nm, outs: 4, pxmax: 680, dmax: 6, u0: Math.min(128, u0), proto: 'artnet', x: Math.round(vb.x + 40), y: Math.round(vb.y + vb.height - 40), z: 0 }); save(); plDraw(); refresh(); };
+    var pb = el('button', { type: 'button', 'class': 'go', title: 'Calcule univers et adresses de tous les éléments chaînés' }, ad, '⚡ Patcher'); pb.onclick = function(){ var r = compute(true); plSave(); plDraw(); refresh();
+      var m = $('#ppMsg'); if (m) m.textContent = 'Patch fait : ' + r.outs.length + ' sortie' + (r.outs.length > 1 ? 's' : '') + ', ' + r.totPx + ' pixels.'; };
+    el('div', { id: 'ppMsg', role: 'status', 'class': 'ok' }, p);
+    el('h4', null, p, 'Bilan');
+    var bl = el('div', null, p), al = res.outs.reduce(function(s, r){ return s + r.alerts.length; }, 0);
+    el('div', null, bl, res.totPx + ' pixels câblés · ' + fr(res.totCable) + ' m de câble data (+10 % : ' + fr(res.totCable * 1.1) + ' m)');
+    el('div', null, bl, Math.round(res.totW) + ' W · ' + res.alims + ' alim' + (res.alims > 1 ? 's' : '') + ' de ' + C.mat.alimW + ' W avec ' + C.mat.marge + ' % de marge');
+    var inj = res.inj.reduce(function(s, j){ return s + j.n; }, 0); if (res.inj.length) el('div', null, bl, inj + ' réinjection' + (inj > 1 ? 's' : '') + ' sur les rubans (tous les ' + fr(C.mat.rmax) + ' m, ⚡ sur le plan)');
+    if (res.free.length) el('div', { 'class': 'al' }, bl, '⚠ ' + res.free.length + ' élément' + (res.free.length > 1 ? 's' : '') + ' pas encore câblé' + (res.free.length > 1 ? 's' : '') + ' : ' + res.free.slice(0, 6).map(function(it){ return it.lbl || T[it.t].n; }).join(', ') + (res.free.length > 6 ? '…' : ''));
+    if (!al && !res.free.length && res.outs.length) el('div', { 'class': 'ok' }, bl, '✓ Aucune alerte');
+    el('h4', null, p, 'Matériel (pour tous les calculs)');
+    var mt = el('div', { 'class': 'row' }, p);
+    num(mt, 'Alim (W)', C.mat.alimW, function(v){ C.mat.alimW = Math.max(1, +v || 320); }, { min: '1' });
+    num(mt, 'Marge (%)', C.mat.marge, function(v){ C.mat.marge = Math.max(0, +v || 0); }, { min: '0' });
+    num(mt, 'Ruban / tube maison (W/m)', C.mat.wm, function(v){ C.mat.wm = Math.max(0, +v || 0); }, { min: '0', step: '0.1' });
+    num(mt, 'Custom (W/LED)', C.mat.wled, function(v){ C.mat.wled = Math.max(0, +v || 0); }, { min: '0', step: '0.05' });
+    num(mt, 'Réinjection tous les (m)', C.mat.rmax, function(v){ C.mat.rmax = Math.max(0.1, +v || 5); }, { min: '0.1', step: '0.5' });
+    el('div', { 'class': 'mut' }, p, 'Astera : watts de la fiche constructeur (Titan 48 W, Helios 24 W, Hyperion 92 W).');
+    if (sc) p.scrollTop = sc; }
+  function close(){ stopModes(); var p = $('#ppPan'); if (p) p.remove(); }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('#ppPan') && !LINK && !PLACE) close(); });
+
+  /* ── inspecteur : patch réel de l'élément (sur plusieurs univers s'il le faut) ── */
+  var _piC = plInspector; plInspector = function(){ _piC.apply(this, arguments); var it = PL.items[PL.sel]; if (!PL.on || !it || !pixelEl(it)) return;
+    var ib = document.getElementById('ib'), box = ib && ib.querySelector('.pli'); if (!box || box.querySelector('.pp-ins')) return;
+    var d = el('div', { 'class': 'sep pp-ins' }, box, 'Patch'), s = el('span', { 'class': 'pp-ins' }, box); s.style.cssText = 'font-family:var(--fn);font-size:11px;grid-column:1/-1';
+    var np = nPx(it), cp = cpp(it), parts = it.uparts || (it.addr ? [[+it.addr.split('.')[0], +it.addr.split('.')[1], 0, np]] : []);
+    s.textContent = (it.chain ? 'Chaîne ' + it.chain + ' · ' : 'pas encore chaîné · ') + (parts.length ? parts.map(function(q){ return 'U' + q[0] + '.' + pad3(q[1]) + '→' + pad3(q[1] + q[3] * cp - 1) + ' (px ' + (q[2] + 1) + '–' + (q[2] + q[3]) + ')'; }).join(' · ') : 'non patché') + ' · ' + Math.round(watts(it)) + ' W'; };
+
+  /* ── bouton ── */
+  var tg = $('#fdBtn') || $('#plToggle');
+  if (tg){ var b = el('button', { type: 'button', id: 'ppBtn', title: 'Contrôleurs, chaînes data, patch automatique, alimentations' }, null, '🔌 Patch & câblage'); tg.parentNode.insertBefore(b, tg.nextSibling); b.onclick = function(){ if ($('#ppPan')) close(); else panel(); }; }
+  load();
+  document.addEventListener('so-switch', function(){ load(); refresh(); });
+  window.PATCH = { compute: function(a){ return compute(a); }, data: function(){ return C; }, panel: panel, watts: function(it){ return watts(it); }, npx: nPx };
+})();

@@ -199,7 +199,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612072020">
+<link rel="stylesheet" href="ui.css?v=2612072024">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -208,7 +208,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 <div class="title-block">
   <div>
     <h1 class="title-main">Pixel <em>PatchPlot</em></h1>
-    <div class="title-sub">Plan de tubes LED · v0.2 · plan d'exemple : Jack Jack (grill + sol)</div>
+    <div class="title-sub">Plan de tubes LED · v0.3 · plan d'exemple : Jack Jack (grill + sol)</div>
   </div>
   <div class="title-meta">
     Projecteurs DMX <span id="nDmx">—</span> &nbsp;·&nbsp; Circuits trad <span id="nGrad">—</span><br>
@@ -283,7 +283,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 </main>
 
 <footer style="padding:8px 16px;font-family:var(--fn);font-size:10px;color:var(--ink-light);text-align:center;border-top:1px solid var(--rule);background:var(--paper)">
-  Pixel PatchPlot · v0.1 · plan d'exemple : Jack Jack (PF Grill / PF Sol 09/25-26, 1/35) · tiré de <a href="https://github.com/Edrig/jack-jack-lighting-plot" style="color:inherit">jack-jack-lighting-plot</a>, lui-même fork de DaveHomeAssist/lansdowne-lighting-plot
+  Pixel PatchPlot · plan d'exemple : Jack Jack (PF Grill / PF Sol 09/25-26, 1/35) · tiré de <a href="https://github.com/Edrig/jack-jack-lighting-plot" style="color:inherit">jack-jack-lighting-plot</a>, lui-même fork de DaveHomeAssist/lansdowne-lighting-plot
 </footer>
 
 <script>
@@ -301,6 +301,8 @@ var UC={
   G:{c:'#C62828',b:'rgba(198,40,40,0.12)',t:'#8B1010',lbl:'GRAD',d:'Circuits gradués (DMX U9, adresse = circuit)'}
 };
 
+// univers 10 à 128 (patch des tubes et rubans) : une couleur par univers, en tournant sur la roue
+(function(){for(var n=10;n<=128;n++){if(UC[n])continue;var h=(n*47)%360;UC[n]={c:'hsl('+h+',55%,32%)',b:'hsla('+h+',55%,40%,0.15)',t:'hsl('+h+',55%,22%)',lbl:'U'+n,d:'Univers '+n};}if(!UC[9])UC[9]={c:'hsl(200,55%,32%)',b:'hsla(200,55%,40%,0.15)',t:'hsl(200,55%,22%)',lbl:'U9',d:'Univers 9'};})();
 // ── TYPES ──  (modes repris du cartouche « MODES Machines » des plans)
 var GQ={ledbeam:'LEDBeam 350',painte:'Painte',quad:'COLORado 3 Quad',csm:'Color Strike M',funstripe:'Funstrip',atomic:'Atomic 3000',blinder:'Audience Blinder',tenore:'Tenore',beamspot:'Beamspot',nonabeam:'Nonabeam',smoke:'Unique 2.1'};
 function gdtfUrl(k){var q=GQ[k]||(T[k]&&(T[k].gdtf||T[k].n))||'';return 'https://gdtf-share.com/share.php?page=home&query='+encodeURIComponent(q)+'&man=1&fix=1&rev=1&use=0';}
@@ -1193,12 +1195,13 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="config.js?v=2612072020"></script>
-<script src="extras.js?v=2612072020"></script>
-<script src="fond.js?v=2612072020"></script>
-<script src="ruban.js?v=2612072020"></script>
-<script src="custom.js?v=2612072020"></script>
-<script src="vues.js?v=2612072020"></script>
-<script src="ui.js?v=2612072020"></script>
+<script src="config.js?v=2612072024"></script>
+<script src="extras.js?v=2612072024"></script>
+<script src="fond.js?v=2612072024"></script>
+<script src="ruban.js?v=2612072024"></script>
+<script src="custom.js?v=2612072024"></script>
+<script src="vues.js?v=2612072024"></script>
+<script src="patch.js?v=2612072024"></script>
+<script src="ui.js?v=2612072024"></script>
 </body>
 </html>
