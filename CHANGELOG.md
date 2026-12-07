@@ -2,6 +2,20 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-07 — plan vide, sans Jack Jack
+
+### Plus de plan d'exemple
+- Le plan feu du Jack Jack est retiré : plus de grill, de murs, de prises ni de projecteurs de la salle, plus de données de patch du show, plus de fichiers MVR de la salle.
+- Le site s'ouvre sur un plan vide vu de dessus (onglet « Dessus ») : règle en mètres et quadrillage de 1 m, masqués quand un fond de plan est posé.
+- La palette ne propose plus que les tubes, le ruban et les éléments custom.
+- Retirés aussi : les vues Déroulé, Patch complet et Matériel du plan feu, la fiche technique PDF du plan feu, le lien plateau, les groupes.
+- La barre « Soirée » et l'onglet « Soirées » sont masqués pour l'instant. Le nom du groupe devient le nom du projet.
+
+### Implantation en CSV
+- ⬇ Exports → Exporter l'implantation (CSV) : un élément par ligne (identifiant, type, nom, univers, adresse, position, hauteur, rotation, pose, longueur, pixels, canaux par pixel, sens, réglages et tracé du ruban, LED et contour des éléments custom), séparateur « ; », coordonnées en mètres.
+- ⬆ Importer une implantation (CSV) : remplace le plan après confirmation ; lignes de type inconnu ou sans coordonnées ignorées et comptées. Les identifiants sont gardés, donc les chaînes data suivent.
+- Aussi dans « ⋯ Plus » en mode implantation.
+
 ## 2026-12-07 — v0.5 : test sur place
 
 ### 🧪 Test

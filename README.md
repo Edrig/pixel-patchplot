@@ -18,13 +18,12 @@ Tiré de [jack-jack-lighting-plot](https://github.com/Edrig/jack-jack-lighting-p
 | v0.4 | Exports : MadMapper, ELM, MADRIX, feuille de patch, dossier PDF patch et câblage (MVR des tubes : plus tard) | Fait |
 | v0.5 | Pont Python Art-Net / sACN : mire tube par tube pour vérifier le sens et les adresses | Fait |
 
-Sans fond de plan importé, le grill et le sol du Jack Jack servent de plan d'exemple.
+Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un fond de plan ou on pose directement les éléments. L'implantation s'exporte et se réimporte en CSV (⬇ Exports).
 
 ## Fonctions gardées du plan feu
 
 - Éditeur de plan au sol : palette, glisser, tourner (R / Maj+R), copier-coller, annuler (Ctrl+Z / Ctrl+Y), verrou, inspecteur.
 - Interface à panneaux : rail des vues, onglets Inspecteur / Oops / Calques, recherche Ctrl+K, thème clair / sombre.
-- Plusieurs plans par projet (encore appelés « soirée » et « groupes » dans l'interface).
 - Projets chiffrés sur la Freebox (AES-256-GCM, mot de passe de 12 caractères minimum), synchro entre appareils, partage par lien et QR.
 - Exports : PNG, fiche PDF, CSV, MVR.
 

@@ -8,7 +8,7 @@
   var NS = 'http://www.w3.org/2000/svg';
   var BASE = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '');
   var TITLE = (document.querySelector('.title-main') || {}).textContent || document.title;
-  var SHORT = /toï toï|toi toi/i.test(TITLE) ? 'Toï Toï' : 'Jack Jack';
+  var SHORT = /toï toï|toi toi/i.test(TITLE) ? 'Toï Toï' : /jack jack/i.test(TITLE) ? 'Jack Jack' : 'PatchPlot';
   var FK = 'focus-edit:' + location.pathname;
   // visiteur sans accès régie : plan de base et patch seulement (voir regie.js)
   var VISITOR = function(){ return document.documentElement.classList.contains('visitor'); };
@@ -1311,7 +1311,7 @@
   function pwFor(slug){ return ssx('cloud-pw:' + slug); }
   // salle de chaque soirée enregistrée : étiquette en clair à côté du contenu chiffré (+ mémoire locale), pour filtrer la liste par salle
   function salleMap(){ try { return JSON.parse(lsx('cl-salle') || '{}') || {}; } catch(e){ return {}; } }
-  function salleSet(slug, v){ if (!/^[a-z0-9-]{1,60}$/.test(slug) || (v !== 'Jack Jack' && v !== 'Toï Toï')) return; var m = salleMap(); if (m[slug] === v) return; m[slug] = v; lsx('cl-salle', JSON.stringify(m)); }
+  function salleSet(slug, v){ if (!/^[a-z0-9-]{1,60}$/.test(slug) || (v !== 'Jack Jack' && v !== 'Toï Toï' && v !== 'PatchPlot')) return; var m = salleMap(); if (m[slug] === v) return; m[slug] = v; lsx('cl-salle', JSON.stringify(m)); }
   // ── stockage régie sur la Freebox (freebox/regie_store.py) : prioritaire quand l'adresse et la clé sont réglées sur cet appareil ──
   function fbxU(){ return String(lsx('fbx-url') || window.FBX_URL || '').replace(/\/+$/, ''); }
   function fbxOn(){ return !!(fbxU() && lsx('fbx-key')); }

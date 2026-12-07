@@ -100,6 +100,13 @@
     el('div', { 'class': 'mut' }, p, 'MADRIX : à l\'import, associer les colonnes Position X / Y / Z, Universe et Channel.');
     var b4 = el('button', { type: 'button' }, p, '⬇ Feuille de patch (CSV, un élément par ligne)'); b4.onclick = function(){ var n = patchCsv(); msg(n + ' élément(s) dans la feuille de patch.'); };
     var b5 = el('button', { type: 'button' }, p, '📄 Dossier patch et câblage (à imprimer en PDF)'); b5.onclick = dossier;
+    el('div', { 'class': 'mut' }, p, 'Implantation : un élément par ligne (type, position, hauteur, pose, pixels, tracé des rubans, LED des éléments custom), à garder, modifier dans un tableur ou réimporter.');
+    var b6 = el('button', { type: 'button' }, p, '⬇ Exporter l\'implantation (CSV)'); b6.onclick = function(){ if (typeof plCsvOut === 'function'){ plCsvOut(); msg(PL.items.length + ' élément(s) exporté(s).'); } };
+    var fi = el('input', { type: 'file', accept: '.csv,text/csv', hidden: '' }, p), b7 = el('button', { type: 'button' }, p, '⬆ Importer une implantation (CSV)');
+    b7.onclick = function(){ fi.click(); };
+    fi.onchange = function(){ var f = fi.files[0]; fi.value = ''; if (!f || typeof plCsvIn !== 'function') return; if (f.size > 5e6){ msg('Fichier trop lourd (5 Mo au plus).', true); return; }
+      if (PL.items.length && !confirm('Remplacer les ' + PL.items.length + ' élément(s) du plan par ceux du fichier ?')) return;
+      var rd = new FileReader(); rd.onload = function(){ try { if (!PL.on && typeof plSet === 'function'){ show('sol'); plSet(true); } var r = plCsvIn(String(rd.result)); msg('Import : ' + r.n + ' élément(s)' + (r.skipped ? ', ' + r.skipped + ' ligne(s) ignorée(s)' : '') + '.', !!r.skipped); } catch(e){ msg('Import impossible : ' + (e.message || 'fichier illisible') + '.', true); } }; rd.readAsText(f); };
     el('div', { id: 'exMsg', role: 'status' }, p); }
   function close(){ var p = $('#exPan'); if (p) p.remove(); }
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('#exPan')) close(); });

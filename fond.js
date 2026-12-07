@@ -1,7 +1,7 @@
 /* Fond de plan importé (image ou PDF), mis à l'échelle sur une cote connue.
    - gardé sur l'appareil, par projet (clé PL.KEY + '-fond') ;
-   - échelle du plan : PPM points = 1 m (81 pt = 1 m, comme le plan d'exemple) ;
-   - « plan d'exemple » : le plan du Jack Jack, masquable dès qu'un fond est posé. */
+   - échelle du plan : PPM points = 1 m (81 pt = 1 m) ;
+   - la règle et le quadrillage du plan vide (classe jj-deco) sont masqués quand un fond est posé. */
 (function(){
   'use strict';
   if (typeof svgs === 'undefined' || !svgs.sol || typeof PL === 'undefined') return;
@@ -14,7 +14,7 @@
   function sv(tag, attrs, parent){ var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
   function msg(t){ var b = $('#fdMsg'); if (b) b.textContent = t; }
 
-  /* ── plan d'exemple : tout ce qui est dessiné au départ sur le plan sol (murs, règle, prises, projecteurs du Jack Jack) ── */
+  /* ── plan vide : règle et quadrillage dessinés au départ ── */
   Array.prototype.forEach.call(SOL.children, function(n){ n.classList.add('jj-deco'); });
   var st = document.createElement('style');
   st.textContent = '.no-jj #plot-sol .jj-deco{display:none}.no-jj #tab-grill{display:none}'
@@ -119,9 +119,7 @@
       di.addEventListener('keydown', function(e){ if (e.key === 'Enter') ba.click(); });
       var r3 = el('label', { 'class': 'row' }, p); el('span', null, r3, 'Opacité'); var op = el('input', { type: 'range', min: '0.1', max: '1', step: '0.05', value: String(FD.op) }, r3);
       op.oninput = function(){ FD.op = +op.value; var im = SOL.querySelector('#fond-plan image'); if (im) im.setAttribute('opacity', FD.op); }; op.onchange = save;
-      var r4 = el('label', { 'class': 'row' }, p), cb = el('input', { type: 'checkbox' }, r4); cb.checked = !!FD.nojj; el('span', null, r4, 'Masquer le plan d\'exemple (Jack Jack)');
-      cb.onchange = function(){ FD.nojj = cb.checked; save(); draw(); };
-      var r5 = el('div', { 'class': 'row' }, p), br = el('button', { type: 'button' }, r5, '🗑 Retirer le fond'); br.onclick = function(){ FD = null; save(); stopPick(); stopMove(); draw(); panel(); msg('Fond retiré : retour au plan d\'exemple.'); };
+      var r5 = el('div', { 'class': 'row' }, p), br = el('button', { type: 'button' }, r5, '🗑 Retirer le fond'); br.onclick = function(){ FD = null; save(); stopPick(); stopMove(); draw(); panel(); msg('Fond retiré.'); };
       el('div', { 'class': 'row', style: 'color:var(--ink-light,#9B8560)' }, p, (FD.cal ? 'À l\'échelle · ' : 'Pas encore à l\'échelle · ') + (FD.w * FD.k / PPM).toFixed(1).replace('.', ',') + ' × ' + (FD.h * FD.k / PPM).toFixed(1).replace('.', ',') + ' m · gardé sur cet appareil');
     }
     el('div', { id: 'fdMsg', role: 'status' }, p);

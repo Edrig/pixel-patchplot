@@ -29,7 +29,7 @@
   if (typeof show === 'function'){ var _showV = show; show = function(v){ if (v !== '__vue') closeV(); try { return _showV.apply(this, arguments); } catch(e){ if (v !== '__vue') throw e; } }; }
   ['tab-grill', 'tab-sol'].forEach(function(id){ var b = document.getElementById(id); if (b) b.addEventListener('click', closeV); });
 
-  /* ── données : tous les éléments de l'implantation (ou du plan d'exemple) ── */
+  /* ── données : tous les éléments de l'implantation ── */
   function items(){ var L = (PL.items && PL.items.length) ? PL.items : []; if (!L.length && typeof plLoad === 'function'){ var keep = PL.items; try { plLoad(); L = PL.items; } finally { PL.items = keep; } }
     return L.filter(function(it){ var ty = T[it.t]; return ty && !ty.deco && it.t !== 'ext'; }); }
   function colorOf(it){ var u = (typeof UC !== 'undefined') && UC[it.uni]; return (u && u.c) || '#00897B'; }

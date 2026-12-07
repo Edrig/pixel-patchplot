@@ -1,6 +1,6 @@
 /* Service worker : Pixel PatchPlot consultable hors ligne.
    Même origine que les autres sites edrig.github.io : on ne touche qu'aux caches qui commencent par « pixelpatchplot- ». */
-var V = 'pixelpatchplot-v9';
+var V = 'pixelpatchplot-v10';
 var CORE = ['./', 'index.html', 'extras.js', 'fond.js', 'ruban.js', 'custom.js', 'vues.js', 'patch.js', 'exports.js', 'mire.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(V).then(function(c){ return Promise.all(CORE.map(function(u){ return c.add(u).catch(function(){}); })).then(function(){

@@ -101,7 +101,6 @@
   var RX = {};
   if (!SL && !VIS()){
     el('div', { 'class': 'sh-sep' }, R);
-    RX.cloud = ri('cloud', 'Soirées', function(){ fire('cloud'); });
   }
   el('div', { 'class': 'sh-sp' }, R);
   RX.theme = ri('theme', 'Thème', function(){ fire('theme'); setTimeout(railLabels, 50); });
@@ -129,7 +128,7 @@
   if (tb && !SL){
     var top = el('div', { 'class': 'sh-top' }), meta = $('.title-meta', tb); tb.insertBefore(top, meta || null);
     var kb = el('button', { type: 'button', 'class': 'sh-k', title: 'Chercher une vue, une action, un groupe, un projecteur (Ctrl+K)' }, top); kb.innerHTML = svg('find') + '<span>Chercher…</span><kbd>Ctrl K</kbd>'; kb.onclick = palette;
-    if (!VIS() && X && !SON){ var pb = el('button', { type: 'button', 'class': 'sh-b', title: 'Lien en lecture seule pour l\'équipe plateau : implantation de chaque groupe, sans rien pouvoir modifier' }, top, 'Lien plateau'); pb.onclick = roLink; }
+    // (soirée masquée : pas de lien plateau)
     // état du réseau et de la Freebox, toujours visible (les modifications restent sur l'appareil hors ligne)
     var np = el('span', { 'class': 'sh-net', role: 'status' }, top);
     var netUpd = function(){ var off = !navigator.onLine; if (off){ np.className = 'sh-net ko'; np.textContent = '● Hors ligne'; np.title = 'Pas de réseau : tout reste consultable, les modifications restent sur cet appareil. ☁, liens et synchro reprendront avec le réseau.'; return; }
@@ -139,8 +138,7 @@
     window.addEventListener('online', netUpd); window.addEventListener('offline', netUpd); setInterval(netUpd, 60000); setTimeout(netUpd, 1500);
     if (!VIS()){
       var sm = menu('Partager ▾'); sm.s.className = 'sh-b go'; top.appendChild(sm.d);
-      [['share', '🔗 Lien du plan (régie)'], ['fiche', '📄 Fiche technique PDF']].forEach(function(x){ var b = el('button', { type: 'button' }, sm.b, x[1]); b.onclick = function(){ sm.d.removeAttribute('open'); fire(x[0]); }; });
-      if (X && !SON){ var rb = el('button', { type: 'button' }, sm.b, '🎭 Lien plateau (lecture seule)'); rb.onclick = function(){ sm.d.removeAttribute('open'); roLink(); }; }
+      [['share', '🔗 Lien du plan']].forEach(function(x){ var b = el('button', { type: 'button' }, sm.b, x[1]); b.onclick = function(){ sm.d.removeAttribute('open'); fire(x[0]); }; });
     }
   }
   function shiftDlg(){ var bd = modal('Décaler la soirée');
@@ -201,7 +199,7 @@
   if (pa && tabsEl){ var tbar = el('div', { 'class': 'sh-tb' }); pa.insertBefore(tbar, pa.firstChild); tbar.appendChild(tabsEl); }
   var plt = $('#pltools .grp');
   if (plt && !VIS()){ var mp = menu('⋯ Plus', 'sh-plus'); plt.appendChild(mp.d); mp.s.className = 'sh-b';
-    el('div', { 'class': 'sh-mh' }, mp.b, 'Groupe');
+    el('div', { 'class': 'sh-mh' }, mp.b, 'Projet');
     ['#plGroup', '#plDate'].forEach(function(s){ var n = $(s); if (n) mp.b.appendChild(n); });
     var mk = $('#plMarks'); if (mk && mk.parentNode) mp.b.appendChild(mk.parentNode);
     el('div', { 'class': 'sh-mh' }, mp.b, 'Fichiers');
@@ -213,7 +211,7 @@
     var cq = el('div', { 'class': 'sh-calq' }), lg = $('#legend'), ft = $('.focus-tgl'), hasCalq = false;
     if (ft && getComputedStyle(ft).display !== 'none'){ el('h4', null, cq, 'Affichage'); cq.appendChild(ft); hasCalq = true; }
     if (lg && getComputedStyle(lg).display !== 'none' && layers(cq)) hasCalq = true;
-    if (!VIS() && $('#soiree')){ var gw = el('div', { style: 'display:none' }, cq); el('h4', null, gw, 'Soirée'); GH = el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, gw); hasCalq = true; }
+    if (false && !VIS() && $('#soiree')){ var gw = el('div', { style: 'display:none' }, cq); el('h4', null, gw, 'Soirée'); GH = el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, gw); hasCalq = true; }
     if (hasCalq) defs.push(['calq', 'Calques']);
     defs.forEach(function(d){ var b = el('button', { type: 'button', role: 'tab', 'aria-selected': 'false' }, tl, d[1]); b.onclick = function(){ tab(d[0]); }; TABS[d[0]] = b; PANES[d[0]] = el('div', { 'class': 'sh-pane', role: 'tabpanel', hidden: '' }, SIDE); });
     PANES.insp.appendChild(insp); if (PANES.calq) PANES.calq.appendChild(cq);
@@ -250,7 +248,8 @@
     try { sessionStorage.setItem(HK, JSON.stringify(HID)); } catch(e){} }
   function flip(k){ if (HID[k]) delete HID[k]; else HID[k] = 1; applyHide(); }
   function layers(cq){ var UC0 = window.UC, Fx = window.F; if (!UC0 || !Fx) return false;
-    var keys = Object.keys(UC0).filter(function(k){ return Fx.some(function(f){ return String(f.uni) === k; }) || k === 'X'; }); if (!keys.length) return false;
+    var its = (window.PL && PL.items && PL.items.length) ? PL.items : (function(){ try { return (JSON.parse(localStorage.getItem(PL.KEY) || 'null') || {}).items || []; } catch(e){ return []; } })();
+    var keys = Object.keys(UC0).filter(function(k){ return k !== 'X' && k !== 'G' && (Fx.some(function(f){ return String(f.uni) === k; }) || its.some(function(it){ return String(it.uni) === k; })); }); if (!keys.length) return false;
     // bandeau fin au-dessus du plan
     var band = el('div', { 'class': 'sh-leg', role: 'group', 'aria-label': 'Légende : cliquer un univers pour le masquer ou l\'afficher' });
     var pl = $('.plot-area .orient'); if (pl) pl.parentNode.insertBefore(band, pl); else return false;
@@ -261,9 +260,8 @@
     el('h4', null, cq, 'Univers affichés');
     keys.forEach(function(k){ var u = UC0[k]; if (!u) return; var l = el('label', { 'class': 'sh-lay' }, cq), c = el('input', { type: 'checkbox', 'data-uni': k }, l); c.checked = true; c.onchange = function(){ flip(k); };
       var sw = el('i', { style: 'background:' + u.b + ';border-color:' + u.c }, l); el('span', null, l, (u.lbl || k) + ' · ' + (u.d || '')); });
-    var r = el('div', { 'class': 'sh-row' }, cq), a1 = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Tout afficher'), a2 = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Seulement le sol');
+    var r = el('div', { 'class': 'sh-row' }, cq), a1 = el('button', { type: 'button', 'class': 'sh-b' }, r, 'Tout afficher');
     a1.onclick = function(){ HID = {}; applyHide(); };
-    a2.onclick = function(){ HID = {}; keys.forEach(function(k){ var sol = Fx.some(function(f){ return String(f.uni) === k && f.v === 'sol'; }) || k === 'X'; if (!sol) HID[k] = 1; }); applyHide(); };
     $('#legend').classList.add('sh-px');
     if (typeof window.plDraw === 'function'){ var _pd = window.plDraw; window.plDraw = function(){ var r2 = _pd.apply(this, arguments); applyHide(); return r2; }; }
     setTimeout(applyHide, 0); return true; }
@@ -277,10 +275,9 @@
     var A = [['Grill', '#tab-grill'], ['Sol', '#tab-sol'], ['Mode implantation sol', '#plToggle'], ['Éditer le grill', '#geBtn'], ['Exporter le plan en PNG', '#plExport'], ['Exporter le plan en CSV', '#plCsvOut'], ['Importer un CSV', '#plCsvIn'], ['Exporter le patch en CSV', '#patchCsv']];
     A.forEach(function(a){ var n = $(a[1]); if (n && !VIS()) L.push({ t: a[0], k: 'action', f: function(){ setView('plan', true); n.click(); } }); });
     if (!VIS()){
-      [['Fiche technique PDF', 'fiche'], ['Lien du plan (régie)', 'share'], ['Soirées enregistrées', 'cloud'], ['Nouvelle soirée', 'newSo']].forEach(function(a){ if (P[a[1]]()) L.push({ t: a[0], k: 'action', f: function(){ fire(a[1]); } }); });
-      if (X && !SON) L.push({ t: 'Lien plateau (lecture seule)', k: 'action', f: roLink });
+      [['Lien du plan', 'share']].forEach(function(a){ if (P[a[1]]()) L.push({ t: a[0], k: 'action', f: function(){ fire(a[1]); } }); });
       if (window.UI_TAB) L.push({ t: 'Historique des modifications (Oops)', k: 'action', f: function(){ setView('plan', true); tab('oops'); } });
-      var o = X && X.so(); if (o) o.groups.forEach(function(g, i){ L.push({ t: g.name || 'Groupe ' + (i + 1), k: 'groupe', f: function(){ X.go(i); } }); });
+      var o = null; if (o) o.groups.forEach(function(g, i){ L.push({ t: g.name || 'Groupe ' + (i + 1), k: 'groupe', f: function(){ X.go(i); } }); });
     }
     if (P.theme()) L.push({ t: 'Thème clair / sombre néon', k: 'action', f: function(){ fire('theme'); } });
     if (P.help()) L.push({ t: 'Visite guidée', k: 'aide', f: function(){ fire('help'); } });
