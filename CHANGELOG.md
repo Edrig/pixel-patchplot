@@ -2,7 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
-## 2026-12-07 — v0.2 (début) : tubes et pixels
+## 2026-12-07 — v0.2 : tubes, ruban, custom, fond de plan et vues
+
+### Vues Face, Côté et 3D
+- Nouveaux onglets à côté de « Sol » : Face (depuis le public, jardin à gauche), Côté (depuis le jardin, lointain à gauche) et 3D.
+- Chaque pixel est à sa vraie place en mètres, carreaux de 1 m, sol en trait plein ; en 3D le fond de plan sert de sol.
+- 3D : glisser pour tourner, molette ou pincement pour zoomer, double-clic pour recadrer.
+- Inspecteur : hauteur (centre du tube ou de l'élément, départ du ruban) et pose : couché / à plat, ou debout (tube vertical, pixel 1 en bas ; ruban et custom vus de face).
+- Sur le plan sol, un tube debout s'affiche comme un rond, un élément debout comme un trait.
+
 
 ### Éléments custom
 - ✦ Élément custom (mode implantation) : anneau, arc, rectangle (contour), étoile, panneau en grille, ou points importés en CSV (x ; y en cm, dans l'ordre du câblage).

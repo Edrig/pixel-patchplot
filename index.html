@@ -199,7 +199,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612072015">
+<link rel="stylesheet" href="ui.css?v=2612072020">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -208,7 +208,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 <div class="title-block">
   <div>
     <h1 class="title-main">Pixel <em>PatchPlot</em></h1>
-    <div class="title-sub">Plan de tubes LED · v0.2 en cours · plan d'exemple : Jack Jack (grill + sol)</div>
+    <div class="title-sub">Plan de tubes LED · v0.2 · plan d'exemple : Jack Jack (grill + sol)</div>
   </div>
   <div class="title-meta">
     Projecteurs DMX <span id="nDmx">—</span> &nbsp;·&nbsp; Circuits trad <span id="nGrad">—</span><br>
@@ -482,6 +482,15 @@ function rbAt(P,d){for(var i=1;i<P.length;i++){var sx=P[i][0]-P[i-1][0],sy=P[i][
 function rbInfo(it){var R=rbCalc(it);return dec(R.len).replace('.',',')+' m tracés · '+R.leds+' LED · '+R.px+' pixels · '+(R.px*(it.cpp||3))+' canaux'+(R.reste>0.0005?' · reste à couper '+Math.round(R.reste*1000)+' mm':'')+(R.coins?' · '+R.coins+' coin'+(R.coins>1?'s':'')+(R.soud?' : '+R.soud*2+' soudures':' plié'+(R.coins>1?'s':'')):'')+(R.px*(it.cpp||3)>512?' · ⚠ plus d\'un univers':'');}
 // ── ÉLÉMENT CUSTOM : LED en points relatifs au centre (x, y), dans l'ordre du câblage ; contour facultatif ──
 function cuLeds(it){return (Array.isArray(it.leds)?it.leds:[]).filter(function(p){return Array.isArray(p)&&p.length===2;});}
+// ── POSITION 3D DE CHAQUE PIXEL ── en mètres : X vers cour (0 = axe), Y vers la face (0 = P1), Z = hauteur.
+// Chaque élément : point de référence (x, y) + hauteur z (m) + rotation au plan (rot) + pose : 'h' à plat (dessin vu de dessus), 'v' debout (dessin vu de face ; tube vertical, pixel 1 en bas).
+function pxLocal(it){var ty=T[it.t]||{},o=[];
+  if(ty.tube){var D=ty.tube,L=(+it.len||D.len)*PPM,np=Math.max(1,Math.round(+it.px||D.px)),cw=L/np;for(var i=0;i<np;i++)o.push([-L/2+cw*(i+.5),0]);if(it.dir===-1)o.reverse();return o;}
+  if(it.t==='ruban'){var r=rbCalc(it),P=(it.pts&&it.pts.length>1?it.pts:[[0,0],[PPM,0]]).map(function(p){return [+p[0]||0,+p[1]||0];}),Q=it.dir===-1?P.slice().reverse():P,pitch=(Math.max(1,+it.lpp||1)/(+it.dens||60))*PPM;for(var k=0;k<r.px;k++){var q=rbAt(Q,(k+.5)*pitch);o.push([q[0],q[1]]);}return o;}
+  if(it.t==='custom'){o=cuLeds(it).map(function(p){return [+p[0],+p[1]];});if(it.dir===-1)o.reverse();return o;}
+  return [[0,0]];}
+function pxWorld(it){var a=(it.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),X0=(it.x-OX)/PPM,Y0=(it.y-OY)/PPM,Z0=+it.z||0,v=it.pose==='v',tb=v&&T[it.t]&&T[it.t].tube;
+  return pxLocal(it).map(function(p){var lx=p[0]/PPM,ly=p[1]/PPM;return tb?[X0,Y0,Z0+lx]:v?[X0+lx*c,Y0+lx*s,Z0-ly]:[X0+lx*c-ly*s,Y0+lx*s+ly*c,Z0];});}
 function sym(g,f){
   var u=UC[f.uni],x=f.x,y=f.y,s=T[f.t].sym,c=u.c,b=u.b;
   function both(tag,a){var A={};for(var k in a)A[k]=a[k];e(tag,Object.assign({},A,{fill:b,stroke:c,'stroke-width':'1.4','class':'fb'}),g);e(tag,Object.assign({},A,{fill:'none',stroke:c,'stroke-width':'1.4','class':'fr'}),g);}
@@ -491,20 +500,20 @@ function sym(g,f){
   else if(s==='ledrect'){both('rect',{x:x-9,y:y-13,width:18,height:26,rx:3});[-5,0,5].forEach(function(o){e('circle',{cx:x+o,cy:y+7,r:1.8,fill:c},g);});e('line',{x1:x-6,y1:y-6,x2:x+6,y2:y-6,stroke:c,'stroke-width':'0.8'},g);}
   else if(s==='ledpar'){both('circle',{cx:x,cy:y,r:10});e('line',{x1:x-6,y1:y,x2:x+6,y2:y,stroke:c,'stroke-width':'0.8'},g);e('line',{x1:x,y1:y-6,x2:x,y2:y+6,stroke:c,'stroke-width':'0.8'},g);}
   else if(s==='strobe'){both('rect',{x:x-16,y:y-8,width:32,height:16,rx:2});e('line',{x1:x-11,y1:y,x2:x+11,y2:y,stroke:c,'stroke-width':'2'},g);}
-  else if(s==='ruban'){var it=f.it||f,P=rbPts(it),r=rbCalc(it),D=T.ruban.ruban,d='M'+P.map(function(p){return p[0]+' '+p[1];}).join('L');
+  else if(s==='ruban'){var it=f.it||f,P=rbPts(it);if(it.pose==='v')P=P.map(function(p){return [p[0],it.y];});var r=rbCalc(it),D=T.ruban.ruban,d='M'+P.map(function(p){return p[0]+' '+p[1];}).join('L');
     e('path',{d:d,stroke:b,'stroke-width':'9','stroke-linecap':'round','stroke-linejoin':'round','class':'rb-halo',style:'fill:none'},g);e('path',{d:d,stroke:c,'stroke-width':'1.2','stroke-linejoin':'round',style:'fill:none'},g);
     var Q=it.dir===-1?P.slice().reverse():P,pitch=(Math.max(1,+it.lpp||D.lpp)/(+it.dens||D.dens))*PPM,rr=Math.min(2.4,Math.max(.8,pitch*.3));
-    for(var pi=0;pi<r.px;pi++){var q=rbAt(Q,(pi+.5)*pitch);e('circle',{cx:q[0],cy:q[1],r:rr,fill:pi===0?c:'none',stroke:c,'stroke-width':pi===0?'0':'0.7','class':'px'},g);}
+    for(var pi=0;pi<(it.pose==='v'?0:r.px);pi++){var q=rbAt(Q,(pi+.5)*pitch);e('circle',{cx:q[0],cy:q[1],r:rr,fill:pi===0?c:'none',stroke:c,'stroke-width':pi===0?'0':'0.7','class':'px'},g);}
     var qe=rbAt(Q,r.px*pitch+4),ca=Math.cos(qe[2]),sa=Math.sin(qe[2]);e('path',{d:'M'+(qe[0]-4*sa)+' '+(qe[1]+4*ca)+'L'+(qe[0]+5*ca)+' '+(qe[1]+5*sa)+'L'+(qe[0]+4*sa)+' '+(qe[1]-4*ca)+'z',fill:c,'class':'px-dir'},g);
     if(it.coins!=='pli')for(var ci=1;ci<P.length-1;ci++){if(rbCorners([P[ci-1],P[ci],P[ci+1]]))e('rect',{x:P[ci][0]-3,y:P[ci][1]-3,width:6,height:6,fill:'none',stroke:'#C62828','stroke-width':'1','class':'rb-soud'},g);}
-    if(f.it&&f.sel&&window.PL&&PL.on){P.forEach(function(p,k){var h=e('circle',{cx:p[0],cy:p[1],r:5,fill:'#fff',stroke:c,'stroke-width':'1.5','class':'rb-h',style:'cursor:grab'},g);
+    if(f.it&&f.sel&&window.PL&&PL.on&&it.pose!=='v'){P.forEach(function(p,k){var h=e('circle',{cx:p[0],cy:p[1],r:5,fill:'#fff',stroke:c,'stroke-width':'1.5','class':'rb-h',style:'cursor:grab'},g);
       h.addEventListener('pointerdown',function(ev){ev.stopPropagation();ev.preventDefault();var moved=false;
         function mv(e2){moved=true;var q=svgPt(e2);it.pts[k]=[Math.round((q.x-it.x)/(PPM*.05))*PPM*.05,Math.round((q.y-it.y)/(PPM*.05))*PPM*.05];plDraw();}
         function up(){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(moved){plSave();plDraw();}}
         if(!it.pts||it.pts.length<2)it.pts=[[0,0],[PPM,0]];window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
       h.addEventListener('dblclick',function(ev){ev.stopPropagation();if(it.pts.length>2){it.pts.splice(k,1);plSave();plDraw();}});
       h.addEventListener('click',function(ev){ev.stopPropagation();});});}}
-  else if(s==='custom'){var it=f.it||f,Ls=cuLeds(it),ol=Array.isArray(it.outline)?it.outline:[];
+  else if(s==='custom'){var it=f.it||f,Ls=cuLeds(it),ol=Array.isArray(it.outline)?it.outline:[];if(it.pose==='v'){Ls=Ls.map(function(p){return [p[0],0];});ol=ol.length?[[Math.min.apply(null,ol.map(function(p){return p[0];})),0],[Math.max.apply(null,ol.map(function(p){return p[0];})),0]]:[];}
     if(ol.length>1)e('path',{d:'M'+ol.map(function(p){return (x+p[0])+' '+(y+p[1]);}).join('L')+(it.closed?'z':''),stroke:c,'stroke-width':'1','stroke-dasharray':'3 2',style:'fill:'+b},g);
     else if(!Ls.length)both('circle',{cx:x,cy:y,r:10});
     var Q=it.dir===-1?Ls.slice().reverse():Ls;
@@ -512,6 +521,7 @@ function sym(g,f){
     var md=1e9;for(var qi=1;qi<Math.min(Q.length,60);qi++)md=Math.min(md,Math.hypot(Q[qi][0]-Q[qi-1][0],Q[qi][1]-Q[qi-1][1]));var cr=Math.min(2.6,Math.max(.8,(md<1e9?md:6)*.32));
     Q.forEach(function(p,k){e('circle',{cx:x+p[0],cy:y+p[1],r:cr,fill:k===0?c:'none',stroke:c,'stroke-width':k===0?'0':'0.7','class':'px'},g);});
     if(Q.length>1){var a0=Math.atan2(Q[1][1]-Q[0][1],Q[1][0]-Q[0][0]),qx=x+Q[0][0],qy=y+Q[0][1],ca=Math.cos(a0),sa=Math.sin(a0);e('path',{d:'M'+(qx-cr*3*ca-3*sa)+' '+(qy-cr*3*sa+3*ca)+'L'+(qx-cr*1.5*ca)+' '+(qy-cr*1.5*sa)+'L'+(qx-cr*3*ca+3*sa)+' '+(qy-cr*3*sa-3*ca)+'z',fill:c,'class':'px-dir'},g);}}
+  else if(s==='tube'&&f.it&&f.it.pose==='v'){both('circle',{cx:x,cy:y,r:6});e('circle',{cx:x,cy:y,r:2,fill:c},g);}
   else if(s==='tube'){var D=T[f.t].tube||{},len=+f.len||D.len||1,np=Math.max(1,Math.round(+f.px||D.px||1)),L=len*PPM,x0=x-L/2,cw=L/np,dr=f.dir===-1?-1:1;
     both('rect',{x:x0,y:y-5,width:L,height:10,rx:5});
     for(var pi=0;pi<np;pi++){var k=dr>0?pi:np-1-pi,pcx=x0+cw*(k+.5);e('circle',{cx:pcx,cy:y,r:Math.min(2.4,Math.max(.9,cw*.32)),fill:pi===0?c:'none',stroke:c,'stroke-width':pi===0?'0':'0.8','class':'px'},g);}
@@ -1022,6 +1032,10 @@ function plInspector(){
     rb.textContent=rbInfo(it);
     lab('Tracé');var th=document.createElement('span');th.style.cssText='font-size:11px;color:var(--ink-mid)';th.textContent='Glisser les ronds blancs pour déplacer un point, double-clic sur un rond pour le retirer.';g.appendChild(th);}
   sep('Position');
+  inp(it.t==='ruban'?'Hauteur du départ (m)':'Hauteur du centre (m)',it.z||0,'number',function(v){var n=parseFloat(v);it.z=isNaN(n)?0:Math.max(-50,Math.min(100,n));},{step:'0.1'});
+  if(T[it.t]&&['tube','ruban','custom'].indexOf(T[it.t].sym)>=0){var ptube=T[it.t].sym==='tube';
+    sel('Pose',[['h',ptube?'couché (à plat)':'à plat (dessin vu de dessus)'],['v',ptube?'debout (vertical)':'debout (dessin vu de face)']],it.pose==='v'?'v':'h',function(v){it.pose=v==='v'?'v':'h';});
+    if(!ptube&&it.pose==='v'){lab('');var ph=document.createElement('span');ph.style.cssText='font-size:11px;color:var(--ink-mid)';ph.textContent='Debout : le dessin se voit dans les vues Face et 3D. Repasser « à plat » pour modifier la forme.';g.appendChild(ph);}}
   inp('X (m, − = jardin)',dec((it.x-OX)/PPM).replace(',','.'),'number',function(v){var n=parseFloat(v);if(!isNaN(n))it.x=Math.round(OX+n*PPM);},{step:'0.1'});
   inp('Y (m depuis P1)',dec((it.y-OY)/PPM).replace(',','.'),'number',function(v){var n=parseFloat(v);if(!isNaN(n))it.y=Math.round(OY+n*PPM);},{step:'0.1'});
   inp('Rotation (°)',it.rot||0,'number',function(v){it.rot=((+v||0)%360+360)%360;},{step:'15'});
@@ -1179,11 +1193,12 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="config.js?v=2612072015"></script>
-<script src="extras.js?v=2612072015"></script>
-<script src="fond.js?v=2612072015"></script>
-<script src="ruban.js?v=2612072015"></script>
-<script src="custom.js?v=2612072015"></script>
-<script src="ui.js?v=2612072015"></script>
+<script src="config.js?v=2612072020"></script>
+<script src="extras.js?v=2612072020"></script>
+<script src="fond.js?v=2612072020"></script>
+<script src="ruban.js?v=2612072020"></script>
+<script src="custom.js?v=2612072020"></script>
+<script src="vues.js?v=2612072020"></script>
+<script src="ui.js?v=2612072020"></script>
 </body>
 </html>
