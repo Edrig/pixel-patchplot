@@ -6,6 +6,9 @@ Plan d'implantation de tubes LED pixel (Astera, tubes maison, ruban, éléments 
 
 Site statique, hébergé sur GitHub Pages, installable sur téléphone et utilisable sans réseau : <https://edrig.github.io/pixel-patchplot/>
 
+- Démo (projet fictif, rien n'est gardé) : <https://edrig.github.io/pixel-patchplot/?demo>
+- Visite guidée : <https://edrig.github.io/pixel-patchplot/?visite>
+
 Tiré de [jack-jack-lighting-plot](https://github.com/Edrig/jack-jack-lighting-plot), lui-même fork de [DaveHomeAssist/lansdowne-lighting-plot](https://github.com/DaveHomeAssist/lansdowne-lighting-plot).
 
 ## Où on en est

@@ -3,9 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' ws://127.0.0.1:20811 https://api.github.com https://ntfy.sh https://bobbycorp.freeboxos.fr data: blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
-<script>/* même origine que les autres sites edrig.github.io : toutes les clés du stockage local sont préfixées « pp: » pour ne jamais lire ni écraser leurs données */(function(){try{var SP=Storage.prototype,G=SP.getItem,S=SP.setItem,R=SP.removeItem,P='pp:';function k(t,x){try{return t===window.localStorage?P+x:x;}catch(e){return x;}}SP.getItem=function(x){return G.call(this,k(this,x));};SP.setItem=function(x,v){return S.call(this,k(this,x),v);};SP.removeItem=function(x){return R.call(this,k(this,x));};}catch(e){}})();</script>
+<script>/* même origine que les autres sites edrig.github.io : toutes les clés du stockage local sont préfixées « pp: » pour ne jamais lire ni écraser leurs données.
+   Démo et visite guidée (?demo, ?visite) : préfixe « pp-demo: », le vrai projet n'est jamais touché. */
+(function(){try{var SP=Storage.prototype,G=SP.getItem,S=SP.setItem,R=SP.removeItem,K=SP.key,DEMO=/[?&](demo|visite)\b/.test(location.search),P=DEMO?'pp-demo:':'pp:';function k(t,x){try{return t===window.localStorage?P+x:x;}catch(e){return x;}}
+SP.getItem=function(x){return G.call(this,k(this,x));};SP.setItem=function(x,v){return S.call(this,k(this,x),v);};SP.removeItem=function(x){return R.call(this,k(this,x));};
+window.PP_DEMO=DEMO;window.PP_STORE={prefix:P,clearDemo:function(){var L=window.localStorage,ks=[];for(var i=0;i<L.length;i++){var n=K.call(L,i);if(n&&n.indexOf('pp-demo:')===0)ks.push(n);}ks.forEach(function(n){R.call(L,n);});}};
+if(DEMO)document.documentElement.classList.add('pp-demo');}catch(e){}})();</script>
+<script src="demo.js?v=2612072209"></script>
 <script>try{if(sessionStorage.getItem('so-open'))document.documentElement.classList.add('so-boot');}catch(e){}</script><style>.so-boot #plot-grill{visibility:hidden}</style>
-<style>/* plan feu du Jack Jack retiré : sections et outils sans objet */#tab-grill,#plot-grill,#stock,#carte,#liste,#types,#modes,#groupings,#patch,#route,#changements,#geBtn,#geTools,#plReset,.focus-tgl,#soiree,#shFrise,#plDate,.gg-tg,#legend{display:none!important}</style>
+<style>/* plan feu du Jack Jack retiré : sections et outils sans objet */#tab-grill,#plot-grill,#stock,#carte,#liste,#types,#modes,#groupings,#patch,#route,#changements,#geBtn,#geTools,#plReset,.focus-tgl,#soiree,#shFrise,#plDate,.gg-tg,#legend,.perm-row{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap"></noscript>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -200,7 +206,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612072133">
+<link rel="stylesheet" href="ui.css?v=2612072209">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -232,7 +238,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
     <div class="pltools" id="pltools">
       <button id="plToggle">✎ Mode implantation sol</button>
       <span class="grp">
-        <select id="plType"></select><input id="plLabel" placeholder="Nom (source du groupe)" size="16"><button id="plAdd">+ Ajouter</button>
+        <select id="plType"></select><input id="plLabel" placeholder="Nom de l'élément" size="16"><button id="plAdd">+ Ajouter</button>
         <button id="plRotL" title="Tourner -15°">⟲</button><button id="plRotR" title="Tourner +15°">⟳</button><button id="plDup">Dupliquer</button><button id="plDel">Supprimer</button>
         <input id="plGroup" placeholder="Nom du projet" size="22"><input id="plDate" type="date">
         <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="plMarks" checked style="padding:0"> repère écran</label><button id="plReset">Réinitialiser</button><button class="go" id="plExport">⬇ Exporter PNG</button><button id="plCsvOut">⬇ Exporter l'implantation (CSV)</button><button id="plCsvIn">⬆ Importer une implantation (CSV)</button><input type="file" id="plCsvFile" accept=".csv,text/csv" hidden>
@@ -282,7 +288,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 </main>
 
 <footer style="padding:8px 16px;font-family:var(--fn);font-size:10px;color:var(--ink-light);text-align:center;border-top:1px solid var(--rule);background:var(--paper)">
-  Pixel PatchPlot · plan de tubes LED pixel · <a href="https://github.com/Edrig/pixel-patchplot" style="color:inherit">code source</a> · tiré de jack-jack-lighting-plot, lui-même fork de DaveHomeAssist/lansdowne-lighting-plot
+  Pixel PatchPlot · plan de tubes LED pixel · <a href="?demo" style="color:inherit">démo</a> · <a href="?visite" style="color:inherit">visite guidée</a> · <a href="https://github.com/Edrig/pixel-patchplot" style="color:inherit">code source</a> · tiré de jack-jack-lighting-plot, lui-même fork de DaveHomeAssist/lansdowne-lighting-plot
 </footer>
 
 <script>
@@ -1143,15 +1149,16 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="config.js?v=2612072133"></script>
-<script src="extras.js?v=2612072133"></script>
-<script src="fond.js?v=2612072133"></script>
-<script src="ruban.js?v=2612072133"></script>
-<script src="custom.js?v=2612072133"></script>
-<script src="vues.js?v=2612072133"></script>
-<script src="patch.js?v=2612072133"></script>
-<script src="exports.js?v=2612072133"></script>
-<script src="mire.js?v=2612072133"></script>
-<script src="ui.js?v=2612072133"></script>
+<script src="config.js?v=2612072209"></script>
+<script src="extras.js?v=2612072209"></script>
+<script src="fond.js?v=2612072209"></script>
+<script src="ruban.js?v=2612072209"></script>
+<script src="custom.js?v=2612072209"></script>
+<script src="vues.js?v=2612072209"></script>
+<script src="patch.js?v=2612072209"></script>
+<script src="exports.js?v=2612072209"></script>
+<script src="mire.js?v=2612072209"></script>
+<script src="tour.js?v=2612072209"></script>
+<script src="ui.js?v=2612072209"></script>
 </body>
 </html>

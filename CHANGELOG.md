@@ -2,6 +2,13 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-07 — démo et visite guidée
+
+- Lien de démo : https://edrig.github.io/pixel-patchplot/?demo — une scène fictive de 12 × 8 m (6 Titan debout, 2 Hyperion au grill, anneau, panneau 8 × 8, ruban de 12 m en nez de scène), un contrôleur à 4 sorties, déjà patchée. Tout se modifie, rien n'est gardé, le vrai projet n'est jamais touché (stockage à part), rechargée neuve à chaque ouverture.
+- Visite guidée : https://edrig.github.io/pixel-patchplot/?visite — 13 étapes sur la démo (vues, implantation, palette, inspecteur, ruban, custom, fond de plan, 3D, patch, exports, test) ; flèches du clavier, Échap pour fermer.
+- Bouton « Aide » du rail et liens « démo · visite guidée » en bas de page.
+- Le plan s'ouvre en montrant l'implantation (verrouillée : « ✎ Modifier l'implantation » pour éditer).
+
 ## 2026-12-07 — plan vide, sans Jack Jack
 
 ### Plus de plan d'exemple
