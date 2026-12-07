@@ -9,7 +9,7 @@
 SP.getItem=function(x){return G.call(this,k(this,x));};SP.setItem=function(x,v){return S.call(this,k(this,x),v);};SP.removeItem=function(x){return R.call(this,k(this,x));};
 window.PP_DEMO=DEMO;window.PP_STORE={prefix:P,clearDemo:function(){var L=window.localStorage,ks=[];for(var i=0;i<L.length;i++){var n=K.call(L,i);if(n&&n.indexOf('pp-demo:')===0)ks.push(n);}ks.forEach(function(n){R.call(L,n);});}};
 if(DEMO)document.documentElement.classList.add('pp-demo');}catch(e){}})();</script>
-<script src="demo.js?v=2612080011"></script>
+<script src="demo.js?v=2612080019"></script>
 <script>try{if(sessionStorage.getItem('so-open'))document.documentElement.classList.add('so-boot');}catch(e){}</script><style>.so-boot #plot-grill{visibility:hidden}</style>
 <style>/* plan feu du Jack Jack retiré : sections et outils sans objet */#tab-grill,#plot-grill,#stock,#carte,#liste,#types,#modes,#groupings,#patch,#route,#changements,#geBtn,#geTools,#plReset,.focus-tgl,#soiree,#shFrise,#plDate,.gg-tg,#legend,.perm-row{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap"></noscript>
@@ -206,7 +206,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612080011">
+<link rel="stylesheet" href="ui.css?v=2612080019">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -343,9 +343,9 @@ var T={
   titan:{n:'Astera Titan',mode:'16 pixels',fp:48,sym:'tube',mfr:'Astera',inst:'Tube 1,035 m · 16 pixels · 48 W',tube:{len:1.035,px:16,cpp:3,w:48}},
   helios:{n:'Astera Helios',mode:'8 pixels',fp:24,sym:'tube',mfr:'Astera',inst:'Tube 0,55 m · 8 pixels · 24 W',tube:{len:0.55,px:8,cpp:3,w:24}},
   hyperion:{n:'Astera Hyperion',mode:'32 pixels',fp:96,sym:'tube',mfr:'Astera',inst:'Tube 2,031 m · 32 pixels · 92 W',tube:{len:2.031,px:32,cpp:3,w:92}},
-  ruban:{n:'Ruban LED (tracé libre)',mode:'pixels selon le tracé',fp:0,sym:'ruban',inst:'Ruban pixel posé en tracé libre : densité, LED par pixel et points de coupe à régler',ruban:{dens:60,lpp:1,cut:1,cpp:3}},
+  ruban:{n:'Ruban LED (tracé libre)',mode:'pixels selon le tracé',fp:0,sym:'ruban',inst:'Ruban pixel posé en tracé libre : densité, LED par pixel et points de coupe à régler',ruban:{dens:720,lpp:36,cut:36,cpp:3}},
   custom:{n:'Élément custom',mode:'LED placées une à une',fp:0,sym:'custom',inst:'Forme dessinée ou importée, LED dans l\'ordre du câblage'},
-  tubepx:{n:'Tube LED maison',mode:'pixels à régler',fp:90,sym:'tube',inst:'Ruban WS2812 / SK6812 24 V en tube : longueur, pixels et canaux à régler sur chaque tube',tube:{len:1,px:30,cpp:3,w:0}}
+  tubepx:{n:'Tube LED maison',mode:'20 pixels par mètre',fp:60,sym:'tube',inst:'Ruban BTF FCOB RGB WS2811 24 V (720 LED/m, un pixel tous les 5 cm) en tube : longueur et pixels réglables sur chaque tube',tube:{len:1,px:20,cpp:3,w:0,ppm:20}}
 };
 
 // Coordonnées en points PDF (A3, 1/35). Centre = x 595, P1 = y 113, 81 pt = 1 m.
@@ -977,6 +977,7 @@ function plInspector(){
     if(it.len==null)it.len=TD.len;if(it.px==null)it.px=TD.px;if(it.cpp==null)it.cpp=TD.cpp;
     inp('Longueur (m)',it.len,'number',function(v){var n=parseFloat(v);if(n>0&&n<=50)it.len=Math.round(n*1000)/1000;},astera?{step:'0.01',disabled:''}:{step:'0.01',min:'0.05'});
     inp('Pixels',it.px,'number',function(v){var n=Math.round(+v);if(n>=1&&n<=1000)it.px=n;},astera?{disabled:''}:{min:'1',max:'1000'});
+    if(!astera){var b20=document.createElement('button');b20.type='button';b20.textContent='= longueur × 20 px/m (BTF FCOB 720)';b20.style.cssText='grid-column:2;font:11px var(--fn);padding:3px 6px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:inherit;cursor:pointer;justify-self:start';b20.onclick=function(){it.px=Math.max(1,Math.round((+it.len||1)*20));INS.for=-1;plSave();plDraw();};lab('');g.appendChild(b20);}
     sel('Canaux par pixel',[['3','3 · RGB'],['4','4 · RGBW'],['5','5 · RGBAW / RGBMA']],String(it.cpp||3),function(v){it.cpp=+v||3;});
     sel('Sens des pixels',[['1','1 → '+it.px+' (début côté gauche)'],['-1',it.px+' ← 1 (début côté droit)']],String(it.dir===-1?-1:1),function(v){it.dir=+v===-1?-1:1;});
     if(astera){var gs=[1,2,4,8,16,32].filter(function(n){return n<=it.px&&it.px%n===0;});
@@ -989,6 +990,9 @@ function plInspector(){
     sel('Sens',[['1','ordre d\'origine'],['-1','ordre inversé']],String(it.dir===-1?-1:1),function(v){it.dir=+v===-1?-1:1;});
     lab('DMX');var cdm=document.createElement('span');cdm.style.cssText='font-family:var(--fn);font-size:11px';cdm.textContent=nL+' LED · '+(nL*(it.cpp||3))+' canaux'+(nL*(it.cpp||3)>512?' · ⚠ plus d\'un univers':'');g.appendChild(cdm);}
   if(it.t==='ruban'){var RD=T.ruban.ruban,rc=rbCalc(it);sep('Ruban');
+    var RL=[['btf720','BTF FCOB RGB WS2811 24 V · 720 LED/m (pixel = 36 LED, coupe tous les 5 cm)',{dens:720,lpp:36,cut:36,cpp:3}],['ws60','Ruban pixel classique · 60 LED/m (1 LED par pixel)',{dens:60,lpp:1,cut:1,cpp:3}]];
+    var rcur=RL.filter(function(q){var v=q[2];return (it.dens||RD.dens)==v.dens&&(it.lpp||RD.lpp)==v.lpp&&(it.cut||RD.cut)==v.cut;})[0];
+    sel('Rouleau',RL.map(function(q){return [q[0],q[1]];}).concat([['perso','personnalisé']]),rcur?rcur[0]:'perso',function(v){var q=RL.filter(function(z){return z[0]===v;})[0];if(q){it.dens=q[2].dens;it.lpp=q[2].lpp;it.cut=q[2].cut;it.cpp=q[2].cpp;}INS.for=-1;});
     inp('Densité (LED/m)',it.dens||RD.dens,'number',function(v){var n=+v;if(n>0&&n<=500)it.dens=n;},{min:'1',step:'1'});
     inp('LED par pixel',it.lpp||RD.lpp,'number',function(v){var n=Math.round(+v);if(n>=1&&n<=100)it.lpp=n;},{min:'1'});
     inp('Coupe tous les (LED)',it.cut||RD.cut,'number',function(v){var n=Math.round(+v);if(n>=1&&n<=100)it.cut=n;},{min:'1'});
@@ -1161,17 +1165,17 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="config.js?v=2612080011"></script>
-<script src="extras.js?v=2612080011"></script>
-<script src="fond.js?v=2612080011"></script>
-<script src="ruban.js?v=2612080011"></script>
-<script src="custom.js?v=2612080011"></script>
-<script src="outils.js?v=2612080011"></script>
-<script src="vues.js?v=2612080011"></script>
-<script src="patch.js?v=2612080011"></script>
-<script src="exports.js?v=2612080011"></script>
-<script src="mire.js?v=2612080011"></script>
-<script src="tour.js?v=2612080011"></script>
-<script src="ui.js?v=2612080011"></script>
+<script src="config.js?v=2612080019"></script>
+<script src="extras.js?v=2612080019"></script>
+<script src="fond.js?v=2612080019"></script>
+<script src="ruban.js?v=2612080019"></script>
+<script src="custom.js?v=2612080019"></script>
+<script src="outils.js?v=2612080019"></script>
+<script src="vues.js?v=2612080019"></script>
+<script src="patch.js?v=2612080019"></script>
+<script src="exports.js?v=2612080019"></script>
+<script src="mire.js?v=2612080019"></script>
+<script src="tour.js?v=2612080019"></script>
+<script src="ui.js?v=2612080019"></script>
 </body>
 </html>

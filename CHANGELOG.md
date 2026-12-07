@@ -2,6 +2,12 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-08 — ruban BTF FCOB par défaut
+
+- Ruban et tube maison réglés par défaut sur le BTF FCOB RGB WS2811 24 V, 720 LED/m : un pixel = 36 LED, coupe tous les 5 cm, soit 20 pixels par mètre (fiche BTF-LIGHTING).
+- Ruban : choix du rouleau dans l'inspecteur (BTF FCOB 720, ruban pixel classique 60 LED/m, ou personnalisé).
+- Tube maison : 1 m = 20 pixels par défaut, bouton « = longueur × 20 px/m » pour recalculer après un changement de longueur.
+
 ## 2026-12-08 — v0.6 : matériel, alims, sans fil, zones, copies, courbes, effets
 
 ### Implantation

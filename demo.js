@@ -29,7 +29,7 @@
   var pa = P(0, 1.5); items.push({ uid: 'demo-a1', t: 'custom', uni: 3, addr: '', x: pa[0], y: pa[1], z: 3, rot: 0, pose: 'v', lbl: 'Anneau', leds: ring, outline: ol, closed: true, cpp: 3, dir: 1 });
   var grid = [], s = 0.08 * PPM; for (var r = 0; r < 8; r++) for (var q = 0; q < 8; q++){ var cc = r % 2 ? 7 - q : q; grid.push([Math.round((cc - 3.5) * s * 100) / 100, Math.round((r - 3.5) * s * 100) / 100]); }
   var pg = P(-4.5, 2.2), h = 4 * s; items.push({ uid: 'demo-p1', t: 'custom', uni: 3, addr: '', x: pg[0], y: pg[1], z: 2, rot: 0, pose: 'v', lbl: 'Panneau 8 × 8', leds: grid, outline: [[-h, -h], [h, -h], [h, h], [-h, h]], closed: true, cpp: 3, dir: 1 });
-  var pr = P(-6, 8.6); items.push({ uid: 'demo-r1', t: 'ruban', uni: 4, addr: '', x: pr[0], y: pr[1], z: 0, rot: 0, pose: 'h', lbl: 'Ruban nez de scène', pts: [[0, 0], [12 * PPM, 0]], dens: 60, lpp: 3, cut: 3, cpp: 3, coins: 'soudure', dir: 1 });
+  var pr = P(-6, 8.6); items.push({ uid: 'demo-r1', t: 'ruban', uni: 4, addr: '', x: pr[0], y: pr[1], z: 0, rot: 0, pose: 'h', lbl: 'Ruban nez de scène', pts: [[0, 0], [12 * PPM, 0]], dens: 720, lpp: 36, cut: 36, cpp: 3, coins: 'soudure', dir: 1 });
   localStorage.setItem(KEY, JSON.stringify({ items: items, group: 'Démo — scène 12 × 8 m', date: '' }));
 
   /* contrôleur et chaînes */
