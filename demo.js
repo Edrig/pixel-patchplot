@@ -34,7 +34,7 @@
 
   /* contrôleur et chaînes */
   var n = P(-6.6, 0.6);
-  localStorage.setItem(KEY + '-cablage', JSON.stringify({ nodes: [{ id: 'demoa', nom: 'A', outs: 4, pxmax: 680, dmax: 10, u0: 1, proto: 'artnet', x: n[0], y: n[1], z: 0 }],
+  localStorage.setItem(KEY + '-cablage', JSON.stringify({ nodes: [{ id: 'demoa', nom: 'A', modele: 'Bincolor BC-204', outs: 4, pxmax: 680, pxmaxw: 512, amax: 7, dmax: 10, u0: 1, proto: 'artnet', x: n[0], y: n[1], z: 0 }],
     ch: { 'demoa:1': ['demo-t1', 'demo-t2', 'demo-t3', 'demo-t4', 'demo-t5', 'demo-t6'], 'demoa:2': ['demo-h1', 'demo-h2'], 'demoa:3': ['demo-p1', 'demo-a1'], 'demoa:4': ['demo-r1'] },
     mat: { alimW: 320, marge: 20, wm: 14.4, wled: 0.3, rmax: 5 } }));
   // le patch est calculé au chargement par tour.js (une fois le plan prêt)

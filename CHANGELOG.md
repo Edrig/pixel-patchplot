@@ -2,6 +2,11 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-08 — contrôleur Bincolor BC-204
+
+- Préréglage Bincolor BC-204 (fiche Bincolor) : Art-Net, 4 sorties SPI, 680 pixels RGB ou 512 RGBW par sortie, 7 A par sortie (fusible 7,5 A). C'est le contrôleur proposé par défaut avec « + Contrôleur », et celui de la démo.
+- Courant par sortie : quand le contrôleur a une limite (BC-204 : 7 A), le courant du ruban et des tubes maison alimentés par la sortie est estimé en 24 V et affiché ; alerte au-delà (alimenter le ruban à part).
+
 ## 2026-12-08 — ruban BTF FCOB par défaut
 
 - Ruban et tube maison réglés par défaut sur le BTF FCOB RGB WS2811 24 V, 720 LED/m : un pixel = 36 LED, coupe tous les 5 cm, soit 20 pixels par mètre (fiche BTF-LIGHTING).

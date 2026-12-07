@@ -25,7 +25,7 @@
   function load(){ try { C = JSON.parse(localStorage.getItem(key()) || 'null'); } catch(e){ C = null; }
     if (!C || typeof C !== 'object') C = {};
     C.nodes = (Array.isArray(C.nodes) ? C.nodes : []).filter(function(n){ return n && /^[a-z0-9]{3,12}$/.test(n.id); }).map(function(n){
-      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', pxmaxw: Math.max(0, Math.round(+n.pxmaxw || 0)), modele: String(n.modele || '').slice(0, 40), x: +n.x || OX, y: +n.y || OY, z: +n.z || 0, ip: (typeof n.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(n.ip)) ? n.ip : '' }; });
+      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', pxmaxw: Math.max(0, Math.round(+n.pxmaxw || 0)), amax: Math.max(0, +n.amax || 0), modele: String(n.modele || '').slice(0, 40), x: +n.x || OX, y: +n.y || OY, z: +n.z || 0, ip: (typeof n.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(n.ip)) ? n.ip : '' }; });
     C.ch = (C.ch && typeof C.ch === 'object') ? C.ch : {};
     Object.keys(C.ch).forEach(function(k){ if (!/^[a-z0-9]{3,12}:\d{1,2}$/.test(k) || !Array.isArray(C.ch[k])) delete C.ch[k]; else C.ch[k] = C.ch[k].filter(function(u){ return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }); });
     C.mat = Object.assign({}, DEF_MAT, C.mat || {}); Object.keys(DEF_MAT).forEach(function(k){ C.mat[k] = Math.max(0, +C.mat[k] || DEF_MAT[k]); });
@@ -63,6 +63,7 @@
 
   // contrôleurs courants (fiches constructeur) : sorties, pixels max par sortie en RGB et RGBW, distance max au 1er pixel
   var PRESETS = [
+    { n: 'Bincolor BC-204', outs: 4, rgb: 680, rgbw: 512, amax: 7, src: 'Art-Net, 4 sorties SPI, 7 A par sortie (fusible 7,5 A), fiche Bincolor' },
     { n: 'ENTTEC OCTO MK2', outs: 2, rgb: 680, rgbw: 512, src: '4 univers par sortie (fiche ENTTEC)' },
     { n: 'ENTTEC OCTO MK2 (overdrive)', outs: 2, rgb: 1360, rgbw: 1024, src: '8 univers par sortie, moins d\'images par seconde' },
     { n: 'ENTTEC OCTO MK3', outs: 2, rgb: 1360, rgbw: 1024, src: 'jusqu\'à 4 sorties en mode split' },
@@ -88,6 +89,8 @@
         if (n.dmax && r.d1 > n.dmax) r.alerts.push('1er pixel à ' + fr(r.d1) + ' m du contrôleur (max ' + fr(n.dmax) + ' m) : ajouter un relais de signal');
         if (Object.keys(kinds).length > 1) r.alerts.push('RGB et RGBW mélangés sur la même sortie');
         if (ast > 10) r.alerts.push(ast + ' tubes Astera câblés : 10 au plus par PowerBox');
+        if (n.amax){ var wf = r.items.reduce(function(s, it){ return s + (isAstera(it) || wireless(it) ? 0 : watts(it)); }, 0), amp = wf / 24; r.amp = amp;   // ruban et tubes maison alimentés par la sortie du contrôleur, en 24 V
+          if (amp > n.amax) r.alerts.push('≈ ' + fr(amp) + ' A en 24 V sur la sortie (max ' + fr(n.amax) + ' A) : alimenter le ruban à part (réinjection)'); }
         if (window.PP_ZONES) r.segs.forEach(function(s){ var a = [OX + s.a[0] * PPM, OY + s.a[1] * PPM], b = [OX + s.b[0] * PPM, OY + s.b[1] * PPM]; PP_ZONES.hits(a, b).forEach(function(z){ var m = 'câble vers ' + (s.to.lbl || T[s.to.t].n) + ' : traverse « ' + z + ' »'; if (r.alerts.indexOf(m) < 0) r.alerts.push(m); }); });
         res.outs.push(r); res.totW += r.w; res.totPx += r.px; res.totCable += r.cable;
         u = r.u1 + 1; }   // chaque sortie part sur un univers neuf
@@ -175,7 +178,7 @@
       var dl = el('button', { type: 'button', title: 'Retirer ce contrôleur et ses chaînes' }, r1, '🗑'); dl.onclick = function(){ C.nodes = C.nodes.filter(function(z){ return z !== n; }); Object.keys(C.ch).forEach(function(k){ if (k.indexOf(n.id + ':') === 0) delete C.ch[k]; }); save(); plDraw(); refresh(); };
       var rm = el('div', { 'class': 'row' }, b), mo = el('select', { 'aria-label': 'Modèle de contrôleur' }, rm); el('option', { value: '' }, mo, 'Modèle : personnalisé');
       PRESETS.forEach(function(q, qi){ el('option', { value: String(qi) }, mo, q.n); }); mo.value = String(PRESETS.findIndex(function(q){ return q.n === n.modele; })); if (mo.value === '-1') mo.value = '';
-      mo.onchange = function(){ var q = PRESETS[+mo.value]; if (mo.value === '' || !q){ n.modele = ''; save(); refresh(); return; } n.modele = q.n; n.outs = q.outs; n.pxmax = q.rgb; n.pxmaxw = q.rgbw; if (q.dmax) n.dmax = q.dmax; save(); plDraw(); refresh(); };
+      mo.onchange = function(){ var q = PRESETS[+mo.value]; if (mo.value === '' || !q){ n.modele = ''; n.amax = 0; save(); refresh(); return; } n.modele = q.n; n.outs = q.outs; n.pxmax = q.rgb; n.pxmaxw = q.rgbw; n.amax = q.amax || 0; if (q.dmax) n.dmax = q.dmax; save(); plDraw(); refresh(); };
       if (n.modele){ var src = (PRESETS.find(function(q){ return q.n === n.modele; }) || {}).src; if (src) el('span', { 'class': 'mut' }, rm, src); }
       var r2 = el('div', { 'class': 'row' }, b);
       num(r2, 'Sorties', n.outs, function(v){ n.outs = Math.min(64, Math.max(1, Math.round(+v) || 1)); }, { min: '1', max: '64' });
@@ -186,7 +189,7 @@
       for (var o = 1; o <= n.outs; o++) (function(o){ var k = n.id + ':' + o, r = res.outs.find(function(z){ return z.n === n && z.o === o; }), row = el('div', { 'class': 'out' }, b);
         var sw = el('i', null, row); sw.style.background = r ? r.color : 'var(--rule,#C8B888)';
         var tx = el('span', null, row);
-        if (r){ tx.textContent = 'Sortie ' + o + ' · ' + r.items.length + ' él. · ' + r.px + ' px · U' + r.u0 + (r.u1 > r.u0 ? '–' + r.u1 : '') + ' · ' + fr(r.cable) + ' m data · ' + Math.round(r.w) + ' W';
+        if (r){ tx.textContent = 'Sortie ' + o + ' · ' + r.items.length + ' él. · ' + r.px + ' px · U' + r.u0 + (r.u1 > r.u0 ? '–' + r.u1 : '') + ' · ' + fr(r.cable) + ' m data · ' + Math.round(r.w) + ' W' + (r.amp != null && r.amp > 0.05 ? ' · ≈ ' + fr(r.amp) + ' A sur la sortie' : '');
           r.alerts.forEach(function(a){ el('div', { 'class': 'al' }, tx, '⚠ ' + a); }); }
         else tx.textContent = 'Sortie ' + o + ' · vide';
         var bt = el('div', { 'class': 'row' }, row), c = el('button', { type: 'button', 'class': LINK && LINK.k === k ? 'on' : '' }, bt, LINK && LINK.k === k ? '✓' : '✚ Chaîner');
@@ -196,7 +199,7 @@
     var ad = el('div', { 'class': 'row' }, p), ab = el('button', { type: 'button' }, ad, '+ Contrôleur'); ab.onclick = function(){
       var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', nm = L[C.nodes.length % 26] || 'N', last = C.nodes[C.nodes.length - 1], u0 = 1;
       if (last){ var r = compute(false), mx = last.u0; r.outs.forEach(function(z){ if (z.n === last) mx = Math.max(mx, z.u1); }); u0 = mx + 1; }
-      var vb = SOL.viewBox.baseVal; C.nodes.push({ id: Math.random().toString(36).slice(2, 9), nom: nm, outs: 4, pxmax: 680, dmax: 6, u0: Math.min(128, u0), proto: 'artnet', x: Math.round(vb.x + 40), y: Math.round(vb.y + vb.height - 40), z: 0 }); save(); plDraw(); refresh(); };
+      var vb = SOL.viewBox.baseVal; C.nodes.push({ id: Math.random().toString(36).slice(2, 9), nom: nm, modele: 'Bincolor BC-204', outs: 4, pxmax: 680, pxmaxw: 512, amax: 7, dmax: 6, u0: Math.min(128, u0), proto: 'artnet', x: Math.round(vb.x + 40), y: Math.round(vb.y + vb.height - 40), z: 0 }); save(); plDraw(); refresh(); };
     var pb = el('button', { type: 'button', 'class': 'go', title: 'Calcule univers et adresses de tous les éléments chaînés' }, ad, '⚡ Patcher'); pb.onclick = function(){ var r = compute(true); plSave(); plDraw(); refresh();
       var m = $('#ppMsg'); if (m) m.textContent = 'Patch fait : ' + r.outs.length + ' sortie' + (r.outs.length > 1 ? 's' : '') + ', ' + r.totPx + ' pixels.'; };
     el('div', { id: 'ppMsg', role: 'status', 'class': 'ok' }, p);
