@@ -4,6 +4,14 @@ Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque
 
 ## 2026-12-07 — v0.2 (début) : tubes et pixels
 
+### Éléments custom
+- ✦ Élément custom (mode implantation) : anneau, arc, rectangle (contour), étoile, panneau en grille, ou points importés en CSV (x ; y en cm, dans l'ordre du câblage).
+- Panneau en grille : parcours ligne par ligne, en serpentin, en colonnes ou en serpentin de colonnes, et coin de départ au choix.
+- Aperçu avant de poser (LED pleine = première LED), nombre de LED et de canaux.
+- ★ Enregistrer dans la palette : le modèle se pose ensuite autant de fois que voulu, comme un projecteur ; 🗑 pour le retirer (les éléments déjà posés restent).
+- Sur le plan : contour en pointillé, LED dans l'ordre du câblage avec le fil qui les relie, flèche sur la première. Inspecteur : canaux par pixel, ordre inversé.
+- Les éléments custom et les rubans passent dans les liens de partage.
+
 ### Ruban LED en tracé libre
 - 〰 Tracer un ruban (mode implantation) : un clic par point, aimanté à 5 cm ; double-clic ou Entrée pour terminer, Retour arrière pour retirer le dernier point, Échap pour annuler.
 - Inspecteur : densité (LED/m), LED par pixel, coupe tous les N LED, canaux par pixel, coins (coupe + soudure ou ruban plié), sens des pixels.
