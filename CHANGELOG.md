@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-07 — v0.4 : exports
+
+### ⬇ Exports
+- MadMapper (5.2 et plus) : CSV de fixtures, un « Generic - Pixel RGB » (ou RGBW) par pixel, nommé Élément/Pixel-n (groupe par élément), univers et adresses tels que patchés. Vue au choix (face, dessus, côté) et échelle en pixels du canevas par mètre.
+- ENTTEC ELM : pixels en 3D (x, y = hauteur, z = profondeur, en mm), type de pixel, protocole, univers, canal.
+- MADRIX 5 : liste de fixtures, une par pixel, positions sur la vue choisie.
+- Feuille de patch (CSV) : un élément par ligne, chaîne, univers.adresse, pixels, canaux, watts, position et pose.
+- 📄 Dossier patch et câblage : plan avec les chaînes, alertes, bilan, chaînes data, patch, contrôleurs ; à imprimer en PDF (A4 paysage).
+- Les éléments non patchés sont signalés et laissés de côté.
+
 ## 2026-12-07 — v0.3 : patch et câblage
 
 ### 🔌 Patch & câblage

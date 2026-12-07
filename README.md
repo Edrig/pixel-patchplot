@@ -15,7 +15,7 @@ Tiré de [jack-jack-lighting-plot](https://github.com/Edrig/jack-jack-lighting-p
 | v0.1 | Fork et nettoyage : retrait de la setlist, du son et des groupes ; on garde le plan au sol et l'interface | Fait |
 | v0.2 | Tubes, ruban en tracé libre, éléments custom, pixels numérotés, fond de plan à l'échelle, vues dessus / face / côté / 3D | Fait |
 | v0.3 | Patch automatique, contraintes de câblage par chaîne, réinjections, bilan d'alimentation | Fait |
-| v0.4 | Exports : MadMapper, CSV pixel map, MVR complété, PDF patch et câblage | À faire |
+| v0.4 | Exports : MadMapper, ELM, MADRIX, feuille de patch, dossier PDF patch et câblage (MVR des tubes : plus tard) | Fait |
 | v0.5 | Pont Python Art-Net : mire tube par tube pour vérifier le sens et les adresses | À faire |
 
 Sans fond de plan importé, le grill et le sol du Jack Jack servent de plan d'exemple.
