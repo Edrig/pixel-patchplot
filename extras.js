@@ -1103,7 +1103,7 @@
 
   /* ════════ 12. IMPLANTATION LUMIÈRE AU DOIGT : palette + adresse libre ════════ */
   if (window.PAGE_MODE !== 'son' && window.PLTYPES && $('#plAdd')){
-    function fpOf(f){ var ty = T[f.t] || {}; if (ty.tube) return Math.max(1, Math.round(+f.px || ty.tube.px || 1) * (+f.cpp || ty.tube.cpp || 3)); if (ty.ruban) return Math.max(1, Math.round(+f.px || 1) * (+f.cpp || 3)); if (f.t === 'custom') return Math.max(1, (Array.isArray(f.leds) ? f.leds.length : 0) * (+f.cpp || 3)); return Math.max(ty.fp || 1, 1); }   // tube : pixels × canaux par pixel
+    function fpOf(f){ var ty = T[f.t] || {}; if (ty.tube) return Math.max(1, typeof dmxCh === 'function' ? dmxCh(f) : Math.round(+f.px || ty.tube.px || 1) * (+f.cpp || ty.tube.cpp || 3)); if (ty.ruban) return Math.max(1, Math.round(+f.px || 1) * (+f.cpp || 3)); if (f.t === 'custom') return Math.max(1, (Array.isArray(f.leds) ? f.leds.length : 0) * (+f.cpp || 3)); return Math.max(ty.fp || 1, 1); }   // tube : pixels × canaux par pixel
     function isGrad(it){ return it.uni === 'G' || (T[it.t] && T[it.t].mode === 'Gradateur'); }
     function occ(self){ var o = [], c = {};
       F.filter(function(f){ return f.v === 'grill'; }).concat(PL.items.filter(function(it){ return it !== self && it.t !== 'ext'; })).forEach(function(f){
@@ -1570,7 +1570,7 @@
   if (window.PAGE_MODE === 'son'){ var _sr7 = soRender; soRender = function(){ _sr7(); var a = el('a', { 'class': 'so-sl', href: BASE + 'setlist.html?k=' + encodeURIComponent(PL.KEY.replace('son-plateau', 'implantation-sol')) + '&v=son', title: 'Setlist du groupe, vue son : notes, effets, mutes, playback, événements minutés' }, soBar); a.textContent = '🎚 Setlist'; }; soRender();
     el('style', null, document.head).textContent = '.so-sl{font:12px var(--fn,monospace);padding:5px 10px;border:1px solid #00695C;color:#00695C;border-radius:3px;text-decoration:none}'; }
   /* ════════ 18. PRÉPARER POUR CE SOIR (HORS LIGNE) ════════ */
-  var OFF_FILES = ['', 'index.html', 'extras.js', 'fond.js', 'ruban.js', 'custom.js', 'vues.js', 'patch.js', 'exports.js', 'mire.js', 'tour.js', 'demo.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+  var OFF_FILES = ['', 'index.html', 'extras.js', 'fond.js', 'ruban.js', 'custom.js', 'outils.js', 'vues.js', 'patch.js', 'exports.js', 'mire.js', 'tour.js', 'demo.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
   function offPrep(){
     var old = $('.off-pan'); if (old){ old.remove(); return; }
     var p = el('div', { 'class': 'off-pan lib-pan' }), bar = $('#soiree'); bar.parentNode.insertBefore(p, bar.nextSibling);

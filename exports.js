@@ -24,10 +24,11 @@
   function pixels(){ var out = [], miss = [], seen = {}, C = PATCH.data(), order = [];
     (C.nodes || []).forEach(function(n){ for (var o = 1; o <= n.outs; o++) (C.ch[n.id + ':' + o] || []).forEach(function(u){ var it = PL.items.find(function(x){ return x.uid === u; }); if (it && !seen[u]){ seen[u] = 1; order.push(it); } }); });
     PL.items.forEach(function(it){ if (!seen[it.uid] && it.addr && /^\d+\.\d+$/.test(it.addr) && PATCH.npx(it)) order.push(it); });   // patché à la main, hors chaîne
-    order.forEach(function(it){ var np = PATCH.npx(it), cp = cppOf(it), P = pxWorld(it);
+    order.forEach(function(it){ var np = PATCH.npx(it), cp = cppOf(it), P = pxWorld(it), xo = it.xch && it.xpos !== 'apres' ? Math.min(8, Math.round(+it.xch)) : 0;
+      if (P.length > np && np > 0){ var g = P.length / np, Q = []; for (var b = 0; b < np; b++){ var s = [0, 0, 0]; for (var j = 0; j < g; j++){ var q0 = P[b * g + j]; s[0] += q0[0]; s[1] += q0[1]; s[2] += q0[2]; } Q.push([s[0] / g, s[1] / g, s[2] / g]); } P = Q; }   // profil à pixels groupés : centre de chaque groupe
       var parts = it.uparts || (/^\d+\.\d+$/.test(it.addr || '') ? [[+it.addr.split('.')[0], +it.addr.split('.')[1], 0, np]] : null);
       if (!parts){ miss.push(it); return; }
-      parts.forEach(function(q){ for (var k = 0; k < q[3]; k++){ var i = q[2] + k; if (!P[i]) continue; out.push({ it: it, i: i, n: np, u: q[0], ch: q[1] + k * cp, cp: cp, p: P[i] }); } }); });
+      parts.forEach(function(q){ for (var k = 0; k < q[3]; k++){ var i = q[2] + k; if (!P[i]) continue; out.push({ it: it, i: i, n: np, u: q[0], ch: q[1] + xo + k * cp, cp: cp, p: P[i], xo: xo, base: q[1] }); } }); });
     PL.items.forEach(function(it){ if (PATCH.npx(it) && !seen[it.uid] && !(it.addr && /^\d+\.\d+$/.test(it.addr)) && miss.indexOf(it) < 0) miss.push(it); });
     return { px: out, miss: miss }; }
   function nameOf(it){ return String(it.lbl || (T[it.t] || {}).n || it.t).replace(/[\/;,]/g, '-'); }
@@ -67,11 +68,14 @@
     h += '<h2>Plan</h2>' + new XMLSerializer().serializeToString(svgEl);
     h += '<h2>Bilan</h2><p>' + R.totPx + ' pixels câblés · ' + fr(R.totCable) + ' m de câble data (+10 % : ' + fr(R.totCable * 1.1) + ' m) · ' + Math.round(R.totW) + ' W · ' + R.alims + ' alimentation(s) de ' + C.mat.alimW + ' W (marge ' + C.mat.marge + ' %)';
     var inj = R.inj.reduce(function(s, j){ return s + j.n; }, 0); if (R.inj.length) h += ' · ' + inj + ' réinjection(s) sur les rubans (tous les ' + fr(C.mat.rmax) + ' m)'; h += '</p>';
+    if (R.byAlim && R.byAlim.length) h += '<p>' + R.byAlim.map(function(b){ return (b.over ? '<span class="al">⚠ ' : '') + esc(b.a.nom) + ' : ' + Math.round(b.w) + ' W / ' + b.a.w + ' W (' + b.n + ' él.)' + (b.over ? '</span>' : ''); }).join(' · ') + '</p>';
+    if (R.wl) h += '<p>📶 ' + R.wl + ' Astera sans fil (CRMX) sur batterie : autonomie ≈ ' + fr(R.auto) + ' h à ' + C.mat.intens + ' %</p>';
+    if (R.mat && R.mat.length) h += '<h2>Matériel à sortir</h2><table><tr><th>Qté</th><th>Matériel</th></tr>' + R.mat.map(function(m){ return '<tr><td>' + m.n + '</td><td>' + esc(m.k) + '</td></tr>'; }).join('') + '</table><p class="mut">Câbles arrondis à 5, 10 ou 15 m avec 10 % de mou.</p>';
     h += '<h2>Chaînes data</h2><table><tr><th>Contrôleur</th><th>Sortie</th><th>Univers</th><th>Éléments dans l\'ordre</th><th>Pixels</th><th>Câble</th><th>W</th></tr>';
     R.outs.forEach(function(r){ h += '<tr><td>' + esc(r.n.nom) + ' (' + (r.n.proto === 'sacn' ? 'sACN' : 'Art-Net') + ')</td><td>' + r.o + '</td><td>U' + r.u0 + (r.u1 > r.u0 ? '–' + r.u1 : '') + '</td><td>' + r.items.map(function(it){ return esc(nameOf(it)); }).join(' → ') + '</td><td>' + r.px + '</td><td>' + fr(r.cable) + ' m</td><td>' + Math.round(r.w) + '</td></tr>'; });
     h += '</table><h2>Patch</h2><table><tr><th>Élément</th><th>Type</th><th>Chaîne</th><th>Univers.adresse</th><th>Pixels</th><th>Canaux</th><th>W</th><th>Position (m)</th></tr>';
     PL.items.forEach(function(it){ var np = PATCH.npx(it); if (!np) return; var cp = cppOf(it), parts = it.uparts || (it.addr ? [[+String(it.addr).split('.')[0], +String(it.addr).split('.')[1], 0, np]] : []);
-      h += '<tr><td>' + esc(nameOf(it)) + '</td><td>' + esc((T[it.t] || {}).n || it.t) + '</td><td>' + esc(it.chain || '—') + '</td><td>' + (parts.length ? parts.map(function(q){ return q[0] + '.' + String(q[1]).padStart(3, '0') + '→' + String(q[1] + q[3] * cp - 1).padStart(3, '0'); }).join(' · ') : 'non patché') + '</td><td>' + np + ' × ' + (PT[cp] || cp) + '</td><td>' + np * cp + '</td><td>' + Math.round(PATCH.watts(it)) + '</td><td>' + fr((it.x - OX) / PPM, 2) + ' / ' + fr((it.y - OY) / PPM, 2) + ' / h ' + fr(+it.z || 0, 2) + (it.pose === 'v' ? ' debout' : '') + '</td></tr>'; });
+      h += '<tr><td>' + esc(nameOf(it)) + '</td><td>' + esc((T[it.t] || {}).n || it.t) + '</td><td>' + esc(it.chain || '—') + '</td><td>' + (parts.length ? parts.map(function(q){ return q[0] + '.' + String(q[1]).padStart(3, '0') + '→' + String(q[1] + q[3] * cp - 1 + (parts.length === 1 ? Math.min(8, Math.round(+it.xch || 0)) : 0)).padStart(3, '0'); }).join(' · ') : 'non patché') + '</td><td>' + np + ' × ' + (PT[cp] || cp) + '</td><td>' + np * cp + '</td><td>' + Math.round(PATCH.watts(it)) + '</td><td>' + fr((it.x - OX) / PPM, 2) + ' / ' + fr((it.y - OY) / PPM, 2) + ' / h ' + fr(+it.z || 0, 2) + (it.pose === 'v' ? ' debout' : '') + '</td></tr>'; });
     h += '</table><h2>Contrôleurs</h2><table><tr><th>Nom</th><th>Protocole</th><th>Sorties</th><th>Pixels max / sortie</th><th>Distance max</th><th>Univers de départ</th></tr>';
     (C.nodes || []).forEach(function(n){ h += '<tr><td>' + esc(n.nom) + '</td><td>' + (n.proto === 'sacn' ? 'sACN' : 'Art-Net') + '</td><td>' + n.outs + '</td><td>' + n.pxmax + '</td><td>' + (n.dmax ? fr(n.dmax) + ' m' : '—') + '</td><td>' + n.u0 + '</td></tr>'; });
     h += '</table></body></html>';
@@ -100,6 +104,8 @@
     el('div', { 'class': 'mut' }, p, 'MADRIX : à l\'import, associer les colonnes Position X / Y / Z, Universe et Channel.');
     var b4 = el('button', { type: 'button' }, p, '⬇ Feuille de patch (CSV, un élément par ligne)'); b4.onclick = function(){ var n = patchCsv(); msg(n + ' élément(s) dans la feuille de patch.'); };
     var b5 = el('button', { type: 'button' }, p, '📄 Dossier patch et câblage (à imprimer en PDF)'); b5.onclick = dossier;
+    var b8 = el('button', { type: 'button' }, p, '⬇ Liste du matériel (CSV)'); b8.onclick = function(){ var M = window.PP_MATERIEL ? PP_MATERIEL() : []; if (!M.length){ msg('Rien encore : ajoute un contrôleur et chaîne les éléments.', true); return; }
+      dl(proj() + '_materiel.csv', ['quantite;materiel'].concat(M.map(function(m){ return m.n + ';' + csvCell(m.k, ';'); })).join('\r\n')); msg(M.length + ' ligne(s) de matériel.'); };
     el('div', { 'class': 'mut' }, p, 'Implantation : un élément par ligne (type, position, hauteur, pose, pixels, tracé des rubans, LED des éléments custom), à garder, modifier dans un tableur ou réimporter.');
     var b6 = el('button', { type: 'button' }, p, '⬇ Exporter l\'implantation (CSV)'); b6.onclick = function(){ if (typeof plCsvOut === 'function'){ plCsvOut(); msg(PL.items.length + ' élément(s) exporté(s).'); } };
     var fi = el('input', { type: 'file', accept: '.csv,text/csv', hidden: '' }, p), b7 = el('button', { type: 'button' }, p, '⬆ Importer une implantation (CSV)');

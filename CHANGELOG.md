@@ -2,6 +2,24 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-08 — v0.6 : matériel, alims, sans fil, zones, copies, courbes, effets
+
+### Implantation
+- ⧉ Copies en série (inspecteur) : en ligne (nombre, pas, direction), en grille (colonnes × rangées) ou en cercle (rayon, angle de départ, éléments tournés le long du cercle) ; noms numérotés, adresses proposées.
+- ⛔ Zone interdite (mode implantation) : glisser un rectangle (passage public, sortie de secours…), double-clic pour la retirer. Un câble data qui la traverse est signalé.
+- Ruban : tracé « courbe lissée » (passe par chaque point), en plus des segments droits.
+- Vues Face et Côté : glisser un élément pour le déplacer (jardin / cour ou profondeur, et hauteur), aimanté à 5 cm.
+
+### Patch, alimentations, matériel
+- Astera sans fil (CRMX, sur batterie) : case dans l'inspecteur ; plus de câble ni d'alim pour ce tube, autonomie estimée selon l'intensité moyenne (1 h 45 à pleine puissance, 20 h au plus, fiches Astera).
+- Alimentations nommées (+ Alimentation) et affectées élément par élément (inspecteur) : bilan par alim, alerte si elle est trop chargée avec la marge ; le reste est compté en alims de la fiche matériel.
+- Matériel à sortir : câbles par type (combiné Astera, XLR tubes maison, data pixel) arrondis à 5, 10 ou 15 m avec 10 % de mou, PowerBox Astera, connecteurs XLR, contrôleurs, émetteur CRMX, alims, réinjections. Dans le panneau, le dossier PDF et en CSV (⬇ Exports).
+- Contrôleurs prêts : ENTTEC OCTO MK2 (normal et overdrive), OCTO MK3, Advatek PixLite A4-S / E4-S Mk3 (sorties, pixels max RGB et RGBW, distance au 1er pixel). Pixels max RGBW pris en compte.
+- Astera : pixels DMX du profil (1, 2, 4, 8, 16, 32 selon le tube) et canaux en plus (dimmer, strobe), avant ou après les pixels ; patch, exports et mire en tiennent compte (pixels groupés exportés au centre du groupe, dimmer à fond pendant la mire).
+
+### Aperçu d'effets
+- Vues Face, Côté et 3D : couleur unie, arc-en-ciel, chenillard par élément, vague jardin → cour, ordre des pixels, image ou vidéo projetée de face (fichier lu sur l'appareil, rien n'est envoyé), vitesse réglable.
+
 ## 2026-12-07 — démo et visite guidée
 
 - Lien de démo : https://edrig.github.io/pixel-patchplot/?demo — une scène fictive de 12 × 8 m (6 Titan debout, 2 Hyperion au grill, anneau, panneau 8 × 8, ruban de 12 m en nez de scène), un contrôleur à 4 sorties, déjà patchée. Tout se modifie, rien n'est gardé, le vrai projet n'est jamais touché (stockage à part), rechargée neuve à chaque ouverture.

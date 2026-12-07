@@ -24,6 +24,7 @@
     O.els.forEach(function(it){ var n = N[it.uid], key = (n && n.proto === 'sacn' ? 'sacn' : 'artnet') + '|' + ((n && n.ip) || '');
       O.by[it.uid].forEach(function(x){ var fk = key + '|' + x.u, d = F[fk] || (F[fk] = new Uint8Array(512)), on = S.mode === 'tout' || (S.mode === 'mire' && it === cur);
         if (!on) return; var a = x.ch - 1, first = S.mode === 'mire' && x.i === 0;
+        if (x.xo && x.i === 0) d[x.base - 1] = 255;   // profil avec dimmer en tête : dimmer à fond
         if (first){ d[a] = v; }                                   // pixel 1 en rouge
         else if (x.cp === 4){ d[a + 3] = v; }                      // RGBW : le blanc
         else { d[a] = v; d[a + 1] = v; d[a + 2] = v; } }); });

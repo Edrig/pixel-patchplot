@@ -10,7 +10,8 @@
   'use strict';
   if (typeof PL === 'undefined' || typeof pxWorld !== 'function' || !svgs || !svgs.sol) return;
   var NS = 'http://www.w3.org/2000/svg', SOL = svgs.sol;
-  var DEF_MAT = { alimW: 320, marge: 20, wm: 14.4, wled: 0.3, rmax: 5 };
+  var DEF_MAT = { alimW: 320, marge: 20, wm: 14.4, wled: 0.3, rmax: 5, intens: 50 };
+  var STD = [5, 10, 15];   // longueurs de câble standard (m), comme les câbles combinés Astera
   var OUTC = ['#E65100', '#1565C0', '#2E7D32', '#AD1457', '#6A1B9A', '#00838F', '#9E9D24', '#4E342E'];
   function $(s, r){ return (r || document).querySelector(s); }
   function el(tag, attrs, parent, text){ var n = document.createElement(tag); for (var k in attrs || {}) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; }
@@ -24,15 +25,16 @@
   function load(){ try { C = JSON.parse(localStorage.getItem(key()) || 'null'); } catch(e){ C = null; }
     if (!C || typeof C !== 'object') C = {};
     C.nodes = (Array.isArray(C.nodes) ? C.nodes : []).filter(function(n){ return n && /^[a-z0-9]{3,12}$/.test(n.id); }).map(function(n){
-      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', x: +n.x || OX, y: +n.y || OY, z: +n.z || 0, ip: (typeof n.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(n.ip)) ? n.ip : '' }; });
+      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', pxmaxw: Math.max(0, Math.round(+n.pxmaxw || 0)), modele: String(n.modele || '').slice(0, 40), x: +n.x || OX, y: +n.y || OY, z: +n.z || 0, ip: (typeof n.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(n.ip)) ? n.ip : '' }; });
     C.ch = (C.ch && typeof C.ch === 'object') ? C.ch : {};
     Object.keys(C.ch).forEach(function(k){ if (!/^[a-z0-9]{3,12}:\d{1,2}$/.test(k) || !Array.isArray(C.ch[k])) delete C.ch[k]; else C.ch[k] = C.ch[k].filter(function(u){ return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }); });
-    C.mat = Object.assign({}, DEF_MAT, C.mat || {}); Object.keys(DEF_MAT).forEach(function(k){ C.mat[k] = Math.max(0, +C.mat[k] || DEF_MAT[k]); }); }
+    C.mat = Object.assign({}, DEF_MAT, C.mat || {}); Object.keys(DEF_MAT).forEach(function(k){ C.mat[k] = Math.max(0, +C.mat[k] || DEF_MAT[k]); });
+    C.alims = (Array.isArray(C.alims) ? C.alims : []).filter(function(a){ return a && /^[a-z0-9]{3,12}$/.test(a.id); }).slice(0, 64).map(function(a){ return { id: a.id, nom: String(a.nom || 'Alim').slice(0, 30), w: Math.max(1, +a.w || 320) }; }); }
   function save(){ try { localStorage.setItem(key(), JSON.stringify(C)); } catch(e){} }
   function uid(it){ if (!it.uid) it.uid = 'p' + Math.random().toString(36).slice(2, 10); return it.uid; }
   function byUid(u){ return PL.items.find(function(it){ return it.uid === u; }); }
   function pixelEl(it){ var ty = T[it.t]; return ty && (ty.tube || ty.ruban || it.t === 'custom'); }
-  function nPx(it){ var ty = T[it.t] || {}; if (ty.tube) return Math.max(1, Math.round(+it.px || ty.tube.px)); if (it.t === 'ruban') return rbCalc(it).px; if (it.t === 'custom') return cuLeds(it).length; return 0; }
+  function nPx(it){ var ty = T[it.t] || {}; if (ty.tube) return dmxPx(it); if (it.t === 'ruban') return rbCalc(it).px; if (it.t === 'custom') return cuLeds(it).length; return 0; }
   function cpp(it){ var ty = T[it.t] || {}; return +it.cpp || (ty.tube && ty.tube.cpp) || 3; }
   function watts(it){ var ty = T[it.t] || {}, m = C.mat;
     if (ty.tube) return it.t === 'tubepx' ? (+it.len || ty.tube.len) * m.wm : ty.tube.w;
@@ -44,15 +46,37 @@
   function chain(n, o){ return (C.ch[n.id + ':' + o] || []).map(byUid).filter(Boolean); }
   function whereIs(it){ var u = it.uid, r = null; Object.keys(C.ch).forEach(function(k){ if (C.ch[k].indexOf(u) >= 0) r = k; }); return r; }
 
+  function wireless(it){ return !!it.crmx && isAstera(it); }
+  function cableType(it){ return isAstera(it) ? 'Câble combiné Astera (data + alim)' : it.t === 'tubepx' ? 'Câble XLR (tube maison)' : 'Câble data pixel (3 fils)'; }
+  function cut(len){ var L = len * 1.1, o = []; while (L > STD[STD.length - 1]){ o.push(STD[STD.length - 1]); L -= STD[STD.length - 1]; } for (var i = 0; i < STD.length; i++){ if (L <= STD[i]){ o.push(STD[i]); break; } } return o; }   // +10 % de mou
+  function materiel(res){ var L = {}, add = function(k, n){ L[k] = (L[k] || 0) + n; };
+    res.outs.forEach(function(r){ r.segs.forEach(function(s){ cut(s.len).forEach(function(m){ add(cableType(s.to) + ' · ' + m + ' m', 1); }); });
+      var ast = r.items.filter(function(it){ return isAstera(it) && !wireless(it); }).length; if (ast) add('PowerBox Astera (10 tubes)', Math.ceil(ast / 10));
+      r.items.forEach(function(it){ if (it.t === 'tubepx' && !wireless(it)) add('Tube maison : connecteurs XLR (entrée + sortie)', 1); }); });
+    if (C.nodes.length) add('Contrôleur pixel', C.nodes.length);
+    if (res.wl) add('Émetteur CRMX', 1);
+    res.byAlim.forEach(function(b){ if (b.n) add(b.a.nom + ' (' + b.a.w + ' W)', 1); });
+    if (res.alims) add('Alimentation ' + C.mat.alimW + ' W', res.alims);
+    var inj = res.inj.reduce(function(s, j){ return s + j.n; }, 0); if (inj) add('Réinjection d\'alim sur ruban', inj);
+    return Object.keys(L).sort().map(function(k){ return { k: k, n: L[k] }; }); }
+  window.PP_MATERIEL = function(){ return compute(false).mat; };
+
+  // contrôleurs courants (fiches constructeur) : sorties, pixels max par sortie en RGB et RGBW, distance max au 1er pixel
+  var PRESETS = [
+    { n: 'ENTTEC OCTO MK2', outs: 2, rgb: 680, rgbw: 512, src: '4 univers par sortie (fiche ENTTEC)' },
+    { n: 'ENTTEC OCTO MK2 (overdrive)', outs: 2, rgb: 1360, rgbw: 1024, src: '8 univers par sortie, moins d\'images par seconde' },
+    { n: 'ENTTEC OCTO MK3', outs: 2, rgb: 1360, rgbw: 1024, src: 'jusqu\'à 4 sorties en mode split' },
+    { n: 'Advatek PixLite A4-S / E4-S Mk3', outs: 4, rgb: 1020, rgbw: 768, dmax: 15, src: '6 univers par sortie, 15 m au 1er pixel (fiche Advatek)' }
+  ];
   /* ── calcul : patch + contrôles + bilan ── */
   function compute(apply){ var res = { outs: [], alerts: [], totW: 0, totPx: 0, totCable: 0 };
     C.nodes.forEach(function(n, ni){ var u = n.u0;
       for (var o = 1; o <= n.outs; o++){ var L = chain(n, o); if (!L.length) continue;
         var r = { n: n, o: o, items: L, px: 0, ch: 0, w: 0, cable: 0, u0: u, u1: u, alerts: [], color: OUTC[(ni * 3 + o - 1) % OUTC.length] };
-        var ch = 1, kinds = {}, prev = nodeW(n), ast = 0;
-        L.forEach(function(it, i){ var np = nPx(it), cp = cpp(it), fp = np * cp, P = pxWorld(it);
-          r.px += np; r.ch += fp; r.w += watts(it); kinds[cp] = 1; if (isAstera(it)) ast++;
-          if (P.length){ var dd = d3(prev, P[0]); r.cable += dd; if (i === 0) r.d1 = dd; prev = P[P.length - 1]; }
+        var ch = 1, kinds = {}, prev = nodeW(n), ast = 0, first = true; r.segs = []; r.wl = 0;
+        L.forEach(function(it, i){ var np = nPx(it), cp = cpp(it), xc = Math.min(8, Math.max(0, Math.round(+it.xch || 0))), fp = np * cp + xc, P = pxWorld(it), wl = wireless(it);
+          r.px += np; r.ch += fp; if (!wl) r.w += watts(it); kinds[cp] = 1; if (isAstera(it) && !wl) ast++; if (wl) r.wl++;
+          if (P.length && !wl){ var dd = d3(prev, P[0]); r.cable += dd; if (first) r.d1 = dd; first = false; r.segs.push({ a: prev, b: P[0], len: dd, to: it }); prev = P[P.length - 1]; }
           if (!fp) return;
           var parts = [];
           if (fp <= 512){ if (ch + fp - 1 > 512){ u++; ch = 1; } parts.push([u, ch, 0, np]); ch += fp; }
@@ -60,17 +84,26 @@
           if (ch > 512){ u++; ch = 1; }
           if (apply){ it.addr = parts[0][0] + '.' + pad3(parts[0][1]); it.uni = Math.min(128, parts[0][0]); if (parts.length > 1) it.uparts = parts; else delete it.uparts; it.chain = n.nom + ' · ' + o; } });
         r.u1 = ch === 1 && u > r.u0 ? u - 1 : u;
-        if (r.px > n.pxmax) r.alerts.push(r.px + ' pixels pour ' + n.pxmax + ' max par sortie : couper sur une autre sortie');
+        var pmax = kinds[4] && n.pxmaxw ? n.pxmaxw : n.pxmax; if (r.px > pmax) r.alerts.push(r.px + ' pixels pour ' + pmax + ' max par sortie' + (kinds[4] && n.pxmaxw ? ' (RGBW)' : '') + ' : couper sur une autre sortie');
         if (n.dmax && r.d1 > n.dmax) r.alerts.push('1er pixel à ' + fr(r.d1) + ' m du contrôleur (max ' + fr(n.dmax) + ' m) : ajouter un relais de signal');
         if (Object.keys(kinds).length > 1) r.alerts.push('RGB et RGBW mélangés sur la même sortie');
-        if (ast > 10) r.alerts.push(ast + ' tubes Astera : 10 au plus par PowerBox');
+        if (ast > 10) r.alerts.push(ast + ' tubes Astera câblés : 10 au plus par PowerBox');
+        if (window.PP_ZONES) r.segs.forEach(function(s){ var a = [OX + s.a[0] * PPM, OY + s.a[1] * PPM], b = [OX + s.b[0] * PPM, OY + s.b[1] * PPM]; PP_ZONES.hits(a, b).forEach(function(z){ var m = 'câble vers ' + (s.to.lbl || T[s.to.t].n) + ' : traverse « ' + z + ' »'; if (r.alerts.indexOf(m) < 0) r.alerts.push(m); }); });
         res.outs.push(r); res.totW += r.w; res.totPx += r.px; res.totCable += r.cable;
         u = r.u1 + 1; }   // chaque sortie part sur un univers neuf
     });
     var wired = {}; Object.keys(C.ch).forEach(function(k){ C.ch[k].forEach(function(x){ wired[x] = 1; }); });
     res.free = PL.items.filter(function(it){ return pixelEl(it) && !wired[it.uid]; });
-    res.alims = res.totW ? Math.ceil(res.totW * (1 + C.mat.marge / 100) / C.mat.alimW) : 0;
     res.inj = PL.items.filter(function(it){ return it.t === 'ruban'; }).map(function(it){ var L = rbCalc(it).len; return { it: it, n: C.mat.rmax ? Math.max(0, Math.ceil(L / C.mat.rmax) - 1) : 0 }; });
+    // alimentations : par alim affectée, le reste en alims « fiche matériel »
+    var by = {}; C.alims.forEach(function(a){ by[a.id] = { a: a, w: 0, n: 0 }; }); var rest = 0;
+    PL.items.forEach(function(it){ if (!pixelEl(it) || wireless(it)) return; var w = watts(it); if (it.alim && by[it.alim]){ by[it.alim].w += w; by[it.alim].n++; } else rest += w; });
+    res.byAlim = C.alims.map(function(a){ var b = by[a.id]; b.over = b.w * (1 + C.mat.marge / 100) > a.w; return b; });
+    res.restW = rest; res.alims = rest ? Math.ceil(rest * (1 + C.mat.marge / 100) / C.mat.alimW) : 0;
+    res.totW = PL.items.reduce(function(s, it){ return s + (pixelEl(it) && !wireless(it) ? watts(it) : 0); }, 0);
+    // Astera sans fil, sur batterie : 1 h 45 à pleine puissance, 20 h au plus (fiches Astera)
+    var wl = PL.items.filter(function(it){ return wireless(it); }); res.wl = wl.length; res.auto = Math.min(20, 1.75 / Math.max(0.01, C.mat.intens / 100));
+    res.mat = materiel(res);
     return res; }
 
   /* ── dessin sur le plan sol : contrôleurs, chaînes, réinjections ── */
@@ -78,9 +111,9 @@
     var g = sv('g', { id: 'pp-cablage' }, SOL), res = compute(false);
     function toPlan(p){ return [OX + p[0] * PPM, OY + p[1] * PPM]; }
     res.outs.forEach(function(r){ var pts = [[r.n.x, r.n.y]];
-      r.items.forEach(function(it){ var P = pxWorld(it); if (!P.length) return; pts.push(toPlan(P[0])); pts.push(toPlan(P[P.length - 1])); });
-      // câble : du contrôleur au 1er pixel, puis du dernier pixel d'un élément au 1er du suivant
-      for (var i = 0; i + 1 < pts.length; i += 2){ var a = pts[i], b = pts[i + 1]; sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: r.alerts.length ? '#C62828' : r.color, 'stroke-width': 1.6, 'stroke-dasharray': '6 3', 'pointer-events': 'none' }, g); }
+      // câble : du contrôleur au 1er pixel, puis du dernier pixel d'un élément au 1er du suivant (pas de câble vers un tube sans fil)
+      r.segs.forEach(function(s, i){ var a = i ? toPlan(s.a) : [r.n.x, r.n.y], b = toPlan(s.b); if (!i) pts.push(b); sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: r.alerts.length ? '#C62828' : r.color, 'stroke-width': 1.6, 'stroke-dasharray': '6 3', 'pointer-events': 'none' }, g); });
+      r.items.forEach(function(it){ if (!wireless(it)) return; var P = pxWorld(it); if (!P.length) return; var q = toPlan(P[0]), t2 = sv('text', { x: q[0] + 6, y: q[1] - 6, 'font-size': 10, 'pointer-events': 'none' }, g); t2.textContent = '📶'; });
       if (pts[1]){ var t = sv('text', { x: (pts[0][0] + pts[1][0]) / 2, y: (pts[0][1] + pts[1][1]) / 2 - 3, 'font-family': 'DM Mono, monospace', 'font-size': 9, fill: r.color, 'text-anchor': 'middle', 'pointer-events': 'none' }, g); t.textContent = r.n.nom + '·' + r.o; } });
     C.nodes.forEach(function(n){ var b = sv('g', { 'class': 'pp-node', 'data-id': n.id }, g);
       sv('rect', { x: n.x - 11, y: n.y - 8, width: 22, height: 16, rx: 2, fill: '#1C1A2B', stroke: '#C9A227', 'stroke-width': 1.2 }, b);
@@ -140,6 +173,10 @@
       var ps = el('select', { 'aria-label': 'Protocole' }, r1); [['artnet', 'Art-Net'], ['sacn', 'sACN']].forEach(function(o){ el('option', { value: o[0] }, ps, o[1]); }); ps.value = n.proto; ps.onchange = function(){ n.proto = ps.value; save(); refresh(); };
       var pl = el('button', { type: 'button', 'class': PLACE === n.id ? 'on' : '' }, r1, '📍 Placer'); pl.onclick = function(){ if (PLACE === n.id){ stopModes(); refresh(); } else startPlace(n.id); };
       var dl = el('button', { type: 'button', title: 'Retirer ce contrôleur et ses chaînes' }, r1, '🗑'); dl.onclick = function(){ C.nodes = C.nodes.filter(function(z){ return z !== n; }); Object.keys(C.ch).forEach(function(k){ if (k.indexOf(n.id + ':') === 0) delete C.ch[k]; }); save(); plDraw(); refresh(); };
+      var rm = el('div', { 'class': 'row' }, b), mo = el('select', { 'aria-label': 'Modèle de contrôleur' }, rm); el('option', { value: '' }, mo, 'Modèle : personnalisé');
+      PRESETS.forEach(function(q, qi){ el('option', { value: String(qi) }, mo, q.n); }); mo.value = String(PRESETS.findIndex(function(q){ return q.n === n.modele; })); if (mo.value === '-1') mo.value = '';
+      mo.onchange = function(){ var q = PRESETS[+mo.value]; if (mo.value === '' || !q){ n.modele = ''; save(); refresh(); return; } n.modele = q.n; n.outs = q.outs; n.pxmax = q.rgb; n.pxmaxw = q.rgbw; if (q.dmax) n.dmax = q.dmax; save(); plDraw(); refresh(); };
+      if (n.modele){ var src = (PRESETS.find(function(q){ return q.n === n.modele; }) || {}).src; if (src) el('span', { 'class': 'mut' }, rm, src); }
       var r2 = el('div', { 'class': 'row' }, b);
       num(r2, 'Sorties', n.outs, function(v){ n.outs = Math.min(64, Math.max(1, Math.round(+v) || 1)); }, { min: '1', max: '64' });
       num(r2, 'Px/sortie', n.pxmax, function(v){ n.pxmax = Math.max(1, Math.round(+v) || 680); }, { min: '1' });
@@ -166,17 +203,30 @@
     el('h4', null, p, 'Bilan');
     var bl = el('div', null, p), al = res.outs.reduce(function(s, r){ return s + r.alerts.length; }, 0);
     el('div', null, bl, res.totPx + ' pixels câblés · ' + fr(res.totCable) + ' m de câble data (+10 % : ' + fr(res.totCable * 1.1) + ' m)');
-    el('div', null, bl, Math.round(res.totW) + ' W · ' + res.alims + ' alim' + (res.alims > 1 ? 's' : '') + ' de ' + C.mat.alimW + ' W avec ' + C.mat.marge + ' % de marge');
+    el('div', null, bl, Math.round(res.totW) + ' W sur secteur (marge ' + C.mat.marge + ' %)');
+    res.byAlim.forEach(function(b){ el('div', { 'class': b.over ? 'al' : '' }, bl, (b.over ? '⚠ ' : '· ') + b.a.nom + ' : ' + Math.round(b.w) + ' W / ' + b.a.w + ' W · ' + b.n + ' élément' + (b.n > 1 ? 's' : '') + (b.over ? ' : trop chargée avec la marge' : '')); });
+    if (res.restW) el('div', null, bl, (C.alims.length ? '· Non affectés : ' : '· ') + Math.round(res.restW) + ' W → ' + res.alims + ' alim' + (res.alims > 1 ? 's' : '') + ' de ' + C.mat.alimW + ' W');
+    if (res.wl) el('div', null, bl, '📶 ' + res.wl + ' Astera sans fil sur batterie : autonomie ≈ ' + fr(res.auto) + ' h à ' + C.mat.intens + ' % (1 h 45 à pleine puissance, 20 h au plus)');
     var inj = res.inj.reduce(function(s, j){ return s + j.n; }, 0); if (res.inj.length) el('div', null, bl, inj + ' réinjection' + (inj > 1 ? 's' : '') + ' sur les rubans (tous les ' + fr(C.mat.rmax) + ' m, ⚡ sur le plan)');
     if (res.free.length) el('div', { 'class': 'al' }, bl, '⚠ ' + res.free.length + ' élément' + (res.free.length > 1 ? 's' : '') + ' pas encore câblé' + (res.free.length > 1 ? 's' : '') + ' : ' + res.free.slice(0, 6).map(function(it){ return it.lbl || T[it.t].n; }).join(', ') + (res.free.length > 6 ? '…' : ''));
     if (!al && !res.free.length && res.outs.length) el('div', { 'class': 'ok' }, bl, '✓ Aucune alerte');
-    el('h4', null, p, 'Matériel (pour tous les calculs)');
+    el('h4', null, p, 'Matériel à sortir');
+    var ml = el('div', null, p); if (!res.mat.length) el('div', { 'class': 'mut' }, ml, 'Rien encore : ajoute un contrôleur et chaîne les éléments.');
+    res.mat.forEach(function(m){ el('div', null, ml, m.n + ' × ' + m.k); });
+    el('div', { 'class': 'mut' }, p, 'Câbles : chaque liaison arrondie à 5, 10 ou 15 m (+10 % de mou), plusieurs câbles au-delà de 15 m.');
+    el('h4', null, p, 'Alimentations');
+    if (!C.alims.length) el('div', { 'class': 'mut' }, p, 'Ajoute tes alims pour y affecter les éléments (inspecteur → Alimentation) ; sinon le nombre d\'alims est calculé avec la puissance ci-dessous.');
+    C.alims.forEach(function(a){ var r = el('div', { 'class': 'row' }, p), nm = el('input', { type: 'text', value: a.nom, maxlength: '30', 'aria-label': 'Nom de l\'alim' }, r); nm.onchange = function(){ a.nom = nm.value.trim().slice(0, 30) || 'Alim'; save(); refresh(); };
+      num(r, 'W', a.w, function(v){ a.w = Math.max(1, +v || 320); }, { min: '1' }); var d = el('button', { type: 'button', title: 'Retirer cette alim' }, r, '🗑'); d.onclick = function(){ C.alims = C.alims.filter(function(z){ return z !== a; }); PL.items.forEach(function(it){ if (it.alim === a.id) delete it.alim; }); plSave(); save(); refresh(); }; });
+    var aa = el('button', { type: 'button' }, p, '+ Alimentation'); aa.onclick = function(){ C.alims.push({ id: Math.random().toString(36).slice(2, 9), nom: 'Alim ' + (C.alims.length + 1), w: C.mat.alimW }); save(); refresh(); };
+    el('h4', null, p, 'Réglages (pour tous les calculs)');
     var mt = el('div', { 'class': 'row' }, p);
     num(mt, 'Alim (W)', C.mat.alimW, function(v){ C.mat.alimW = Math.max(1, +v || 320); }, { min: '1' });
     num(mt, 'Marge (%)', C.mat.marge, function(v){ C.mat.marge = Math.max(0, +v || 0); }, { min: '0' });
     num(mt, 'Ruban / tube maison (W/m)', C.mat.wm, function(v){ C.mat.wm = Math.max(0, +v || 0); }, { min: '0', step: '0.1' });
     num(mt, 'Custom (W/LED)', C.mat.wled, function(v){ C.mat.wled = Math.max(0, +v || 0); }, { min: '0', step: '0.05' });
     num(mt, 'Réinjection tous les (m)', C.mat.rmax, function(v){ C.mat.rmax = Math.max(0.1, +v || 5); }, { min: '0.1', step: '0.5' });
+    num(mt, 'Intensité moyenne sur batterie (%)', C.mat.intens, function(v){ C.mat.intens = Math.min(100, Math.max(1, +v || 50)); }, { min: '1', max: '100' });
     el('div', { 'class': 'mut' }, p, 'Astera : watts de la fiche constructeur (Titan 48 W, Helios 24 W, Hyperion 92 W).');
     if (sc) p.scrollTop = sc; }
   function close(){ stopModes(); var p = $('#ppPan'); if (p) p.remove(); }
@@ -187,7 +237,12 @@
     var ib = document.getElementById('ib'), box = ib && ib.querySelector('.pli'); if (!box || box.querySelector('.pp-ins')) return;
     var d = el('div', { 'class': 'sep pp-ins' }, box, 'Patch'), s = el('span', { 'class': 'pp-ins' }, box); s.style.cssText = 'font-family:var(--fn);font-size:11px;grid-column:1/-1';
     var np = nPx(it), cp = cpp(it), parts = it.uparts || (it.addr ? [[+it.addr.split('.')[0], +it.addr.split('.')[1], 0, np]] : []);
-    s.textContent = (it.chain ? 'Chaîne ' + it.chain + ' · ' : 'pas encore chaîné · ') + (parts.length ? parts.map(function(q){ return 'U' + q[0] + '.' + pad3(q[1]) + '→' + pad3(q[1] + q[3] * cp - 1) + ' (px ' + (q[2] + 1) + '–' + (q[2] + q[3]) + ')'; }).join(' · ') : 'non patché') + ' · ' + Math.round(watts(it)) + ' W'; };
+    s.textContent = (it.chain ? 'Chaîne ' + it.chain + ' · ' : 'pas encore chaîné · ') + (parts.length ? parts.map(function(q){ return 'U' + q[0] + '.' + pad3(q[1]) + '→' + pad3(q[1] + q[3] * cp - 1 + (parts.length === 1 ? Math.min(8, Math.round(+it.xch || 0)) : 0)) + ' (px ' + (q[2] + 1) + '–' + (q[2] + q[3]) + ')'; }).join(' · ') : 'non patché') + ' · ' + Math.round(watts(it)) + ' W';
+    function row(lbl){ var l = el('label', { 'class': 'pp-ins' }, box, lbl); l.style.cssText = 'font-size:11px'; var w = el('span', { 'class': 'pp-ins' }, box); return w; }
+    if (isAstera(it)){ var w1 = row('Sans fil'), cb = el('input', { type: 'checkbox' }, w1); cb.checked = !!it.crmx; el('span', null, w1, ' CRMX, sur batterie');
+      cb.onchange = function(){ if (cb.checked) it.crmx = true; else delete it.crmx; plSave(); plDraw(); refresh(); }; }
+    if (!wireless(it)){ var w2 = row('Alimentation'), se = el('select', null, w2); el('option', { value: '' }, se, C.alims.length ? '— non affectée —' : '— (ajouter des alims dans 🔌)'); C.alims.forEach(function(a){ el('option', { value: a.id }, se, a.nom + ' · ' + a.w + ' W'); });
+      se.value = it.alim && C.alims.some(function(a){ return a.id === it.alim; }) ? it.alim : ''; se.onchange = function(){ if (se.value) it.alim = se.value; else delete it.alim; plSave(); refresh(); }; } };
 
   /* ── bouton ── */
   var tg = $('#fdBtn') || $('#plToggle');

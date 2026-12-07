@@ -20,6 +20,7 @@ Tiré de [jack-jack-lighting-plot](https://github.com/Edrig/jack-jack-lighting-p
 | v0.3 | Patch automatique, contraintes de câblage par chaîne, réinjections, bilan d'alimentation | Fait |
 | v0.4 | Exports : MadMapper, ELM, MADRIX, feuille de patch, dossier PDF patch et câblage (MVR des tubes : plus tard) | Fait |
 | v0.5 | Pont Python Art-Net / sACN : mire tube par tube pour vérifier le sens et les adresses | Fait |
+| v0.6 | Matériel à sortir, alims affectées, Astera sans fil, zones interdites, copies en série, courbes, aperçu d'effets, contrôleurs et profils Astera | Fait |
 
 Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un fond de plan ou on pose directement les éléments. L'implantation s'exporte et se réimporte en CSV (⬇ Exports).
 
@@ -47,7 +48,7 @@ Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un 
 | `sw.js` | Service worker (hors ligne) |
 | `mvr/`, `vendor/pdfjs/` | MVR et GDTF, pdf.js |
 | `freebox/` | Serveur de stockage et guide d'installation |
-| `fond.js`, `ruban.js`, `custom.js`, `vues.js`, `patch.js`, `exports.js`, `mire.js` | Fond de plan, ruban, éléments custom, vues face / côté / 3D, patch et câblage, exports, test sur place |
+| `fond.js`, `ruban.js`, `custom.js`, `outils.js`, `vues.js`, `patch.js`, `exports.js`, `mire.js` | Fond de plan, ruban, éléments custom, vues face / côté / 3D, patch et câblage, exports, test sur place |
 | `tools/mire-bridge.py` | Pont de test Art-Net / sACN à lancer sur le PC régie : `python3 tools/mire-bridge.py` |
 
 Mise en ligne d'une modification :

@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' ws://127.0.0.1:20811 https://api.github.com https://ntfy.sh https://bobbycorp.freeboxos.fr data: blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:20811 https://api.github.com https://ntfy.sh https://bobbycorp.freeboxos.fr data: blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <script>/* même origine que les autres sites edrig.github.io : toutes les clés du stockage local sont préfixées « pp: » pour ne jamais lire ni écraser leurs données.
    Démo et visite guidée (?demo, ?visite) : préfixe « pp-demo: », le vrai projet n'est jamais touché. */
 (function(){try{var SP=Storage.prototype,G=SP.getItem,S=SP.setItem,R=SP.removeItem,K=SP.key,DEMO=/[?&](demo|visite)\b/.test(location.search),P=DEMO?'pp-demo:':'pp:';function k(t,x){try{return t===window.localStorage?P+x:x;}catch(e){return x;}}
 SP.getItem=function(x){return G.call(this,k(this,x));};SP.setItem=function(x,v){return S.call(this,k(this,x),v);};SP.removeItem=function(x){return R.call(this,k(this,x));};
 window.PP_DEMO=DEMO;window.PP_STORE={prefix:P,clearDemo:function(){var L=window.localStorage,ks=[];for(var i=0;i<L.length;i++){var n=K.call(L,i);if(n&&n.indexOf('pp-demo:')===0)ks.push(n);}ks.forEach(function(n){R.call(L,n);});}};
 if(DEMO)document.documentElement.classList.add('pp-demo');}catch(e){}})();</script>
-<script src="demo.js?v=2612072209"></script>
+<script src="demo.js?v=2612080011"></script>
 <script>try{if(sessionStorage.getItem('so-open'))document.documentElement.classList.add('so-boot');}catch(e){}</script><style>.so-boot #plot-grill{visibility:hidden}</style>
 <style>/* plan feu du Jack Jack retiré : sections et outils sans objet */#tab-grill,#plot-grill,#stock,#carte,#liste,#types,#modes,#groupings,#patch,#route,#changements,#geBtn,#geTools,#plReset,.focus-tgl,#soiree,#shFrise,#plDate,.gg-tg,#legend,.perm-row{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap"></noscript>
@@ -206,7 +206,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612072209">
+<link rel="stylesheet" href="ui.css?v=2612080011">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -215,7 +215,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 <div class="title-block">
   <div>
     <h1 class="title-main">Pixel <em>PatchPlot</em></h1>
-    <div class="title-sub">Plan de tubes LED pixel · patch · câblage · v0.5</div>
+    <div class="title-sub">Plan de tubes LED pixel · patch · câblage · v0.6</div>
   </div>
   <div class="title-meta">
     <span id="nDmx" hidden>—</span><span id="nGrad" hidden>—</span><button class="theme-btn" id="themeBtn" title="Basculer thème clair / sombre néon">☾ Sombre néon</button>
@@ -413,21 +413,28 @@ var svgs={grill:document.getElementById('plot-grill'),sol:document.getElementByI
 drawGrill(svgs.grill);drawSol(svgs.sol);
 
 // ── RUBAN EN TRACÉ LIBRE ── points relatifs à (x, y) en points du plan ; PPM points = 1 m
-function rbPts(it){var P=(it.pts&&it.pts.length>1)?it.pts:[[0,0],[PPM,0]];return P.map(function(p){return [it.x+(+p[0]||0),it.y+(+p[1]||0)];});}
+function rbCtl(it){return ((it.pts&&it.pts.length>1)?it.pts:[[0,0],[PPM,0]]).map(function(p){return [+p[0]||0,+p[1]||0];});}
+// tracé relatif ; « courbe lissée » : courbe de Catmull-Rom qui passe par chaque point (12 pas par segment)
+function rbRel(it){var P=rbCtl(it);if(!it.lisse||P.length<3)return P;var o=[P[0]];for(var i=0;i<P.length-1;i++){var p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  for(var s=1;s<=12;s++){var u=s/12,u2=u*u,u3=u2*u;o.push([0,1].map(function(k){return 0.5*((2*p1[k])+(-p0[k]+p2[k])*u+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*u2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*u3);}));}}return o;}
+function rbPts(it){return rbRel(it).map(function(p){return [it.x+p[0],it.y+p[1]];});}
 function rbCorners(P){var n=0;for(var i=1;i<P.length-1;i++){var a=Math.atan2(P[i][1]-P[i-1][1],P[i][0]-P[i-1][0]),b=Math.atan2(P[i+1][1]-P[i][1],P[i+1][0]-P[i][0]),d=Math.abs(((b-a)*180/Math.PI+540)%360-180);if(d>20)n++;}return n;}
 function rbCalc(it){var D=T.ruban.ruban,P=rbPts(it),L=0;for(var i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);L/=PPM;
   var dens=+it.dens||D.dens,lpp=Math.max(1,Math.round(+it.lpp||D.lpp)),cut=Math.max(1,Math.round(+it.cut||D.cut)),leds=Math.floor(L*dens+1e-6),use=Math.floor(leds/cut)*cut;
-  var r={len:L,leds:use,px:Math.floor(use/lpp),reste:Math.max(0,L-use/dens),coins:rbCorners(P),soud:0};r.soud=(it.coins==='pli')?0:r.coins;it.len=Math.round(L*1000)/1000;it.px=r.px;return r;}
+  var r={len:L,leds:use,px:Math.floor(use/lpp),reste:Math.max(0,L-use/dens),coins:rbCorners(P),soud:0};if(it.lisse)r.coins=rbCorners(rbCtl(it))&&0;r.soud=(it.coins==='pli')?0:r.coins;it.len=Math.round(L*1000)/1000;it.px=r.px;return r;}
 // position d'un point à la distance d (en points) le long du tracé
 function rbAt(P,d){for(var i=1;i<P.length;i++){var sx=P[i][0]-P[i-1][0],sy=P[i][1]-P[i-1][1],sl=Math.hypot(sx,sy);if(d<=sl||i===P.length-1){var k=sl?Math.min(1,d/sl):0;return [P[i-1][0]+sx*k,P[i-1][1]+sy*k,Math.atan2(sy,sx)];}d-=sl;}return [P[0][0],P[0][1],0];}
 function rbInfo(it){var R=rbCalc(it);return dec(R.len).replace('.',',')+' m tracés · '+R.leds+' LED · '+R.px+' pixels · '+(R.px*(it.cpp||3))+' canaux'+(R.reste>0.0005?' · reste à couper '+Math.round(R.reste*1000)+' mm':'')+(R.coins?' · '+R.coins+' coin'+(R.coins>1?'s':'')+(R.soud?' : '+R.soud*2+' soudures':' plié'+(R.coins>1?'s':'')):'')+(R.px*(it.cpp||3)>512?' · ⚠ plus d\'un univers':'');}
 // ── ÉLÉMENT CUSTOM : LED en points relatifs au centre (x, y), dans l'ordre du câblage ; contour facultatif ──
+// pixels DMX d'un tube : selon le profil (Astera : 1, 2, 4… pixels pour tout le tube) ; canaux en plus (dimmer, strobe)
+function dmxPx(it){var ty=T[it.t]||{};if(!ty.tube)return 0;var px=Math.max(1,Math.round(+it.px||ty.tube.px));var g=Math.round(+it.pxg||0);return g>0&&g<=px&&px%g===0?g:px;}
+function dmxCh(it){var ty=T[it.t]||{};return ty.tube?dmxPx(it)*(+it.cpp||ty.tube.cpp||3)+(Math.min(8,Math.max(0,Math.round(+it.xch||0)))):0;}
 function cuLeds(it){return (Array.isArray(it.leds)?it.leds:[]).filter(function(p){return Array.isArray(p)&&p.length===2;});}
 // ── POSITION 3D DE CHAQUE PIXEL ── en mètres : X vers cour (0 = axe), Y vers la face (0 = P1), Z = hauteur.
 // Chaque élément : point de référence (x, y) + hauteur z (m) + rotation au plan (rot) + pose : 'h' à plat (dessin vu de dessus), 'v' debout (dessin vu de face ; tube vertical, pixel 1 en bas).
 function pxLocal(it){var ty=T[it.t]||{},o=[];
   if(ty.tube){var D=ty.tube,L=(+it.len||D.len)*PPM,np=Math.max(1,Math.round(+it.px||D.px)),cw=L/np;for(var i=0;i<np;i++)o.push([-L/2+cw*(i+.5),0]);if(it.dir===-1)o.reverse();return o;}
-  if(it.t==='ruban'){var r=rbCalc(it),P=(it.pts&&it.pts.length>1?it.pts:[[0,0],[PPM,0]]).map(function(p){return [+p[0]||0,+p[1]||0];}),Q=it.dir===-1?P.slice().reverse():P,pitch=(Math.max(1,+it.lpp||1)/(+it.dens||60))*PPM;for(var k=0;k<r.px;k++){var q=rbAt(Q,(k+.5)*pitch);o.push([q[0],q[1]]);}return o;}
+  if(it.t==='ruban'){var r=rbCalc(it),P=rbRel(it),Q=it.dir===-1?P.slice().reverse():P,pitch=(Math.max(1,+it.lpp||1)/(+it.dens||60))*PPM;for(var k=0;k<r.px;k++){var q=rbAt(Q,(k+.5)*pitch);o.push([q[0],q[1]]);}return o;}
   if(it.t==='custom'){o=cuLeds(it).map(function(p){return [+p[0],+p[1]];});if(it.dir===-1)o.reverse();return o;}
   return [[0,0]];}
 function pxWorld(it){var a=(it.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),X0=(it.x-OX)/PPM,Y0=(it.y-OY)/PPM,Z0=+it.z||0,v=it.pose==='v',tb=v&&T[it.t]&&T[it.t].tube;
@@ -446,8 +453,8 @@ function sym(g,f){
     var Q=it.dir===-1?P.slice().reverse():P,pitch=(Math.max(1,+it.lpp||D.lpp)/(+it.dens||D.dens))*PPM,rr=Math.min(2.4,Math.max(.8,pitch*.3));
     for(var pi=0;pi<(it.pose==='v'?0:r.px);pi++){var q=rbAt(Q,(pi+.5)*pitch);e('circle',{cx:q[0],cy:q[1],r:rr,fill:pi===0?c:'none',stroke:c,'stroke-width':pi===0?'0':'0.7','class':'px'},g);}
     var qe=rbAt(Q,r.px*pitch+4),ca=Math.cos(qe[2]),sa=Math.sin(qe[2]);e('path',{d:'M'+(qe[0]-4*sa)+' '+(qe[1]+4*ca)+'L'+(qe[0]+5*ca)+' '+(qe[1]+5*sa)+'L'+(qe[0]+4*sa)+' '+(qe[1]-4*ca)+'z',fill:c,'class':'px-dir'},g);
-    if(it.coins!=='pli')for(var ci=1;ci<P.length-1;ci++){if(rbCorners([P[ci-1],P[ci],P[ci+1]]))e('rect',{x:P[ci][0]-3,y:P[ci][1]-3,width:6,height:6,fill:'none',stroke:'#C62828','stroke-width':'1','class':'rb-soud'},g);}
-    if(f.it&&f.sel&&window.PL&&PL.on&&it.pose!=='v'){P.forEach(function(p,k){var h=e('circle',{cx:p[0],cy:p[1],r:5,fill:'#fff',stroke:c,'stroke-width':'1.5','class':'rb-h',style:'cursor:grab'},g);
+    if(it.coins!=='pli'&&!it.lisse)for(var ci=1;ci<P.length-1;ci++){if(rbCorners([P[ci-1],P[ci],P[ci+1]]))e('rect',{x:P[ci][0]-3,y:P[ci][1]-3,width:6,height:6,fill:'none',stroke:'#C62828','stroke-width':'1','class':'rb-soud'},g);}
+    if(f.it&&f.sel&&window.PL&&PL.on&&it.pose!=='v'){rbCtl(it).map(function(p){return [it.x+p[0],it.y+p[1]];}).forEach(function(p,k){var h=e('circle',{cx:p[0],cy:p[1],r:5,fill:'#fff',stroke:c,'stroke-width':'1.5','class':'rb-h',style:'cursor:grab'},g);
       h.addEventListener('pointerdown',function(ev){ev.stopPropagation();ev.preventDefault();var moved=false;
         function mv(e2){moved=true;var q=svgPt(e2);it.pts[k]=[Math.round((q.x-it.x)/(PPM*.05))*PPM*.05,Math.round((q.y-it.y)/(PPM*.05))*PPM*.05];plDraw();}
         function up(){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(moved){plSave();plDraw();}}
@@ -847,7 +854,7 @@ function dec(v){return String(Math.round(v*100)/100).replace('.',',');}
 // ── IMPLANTATION EN CSV (export / import) ── un élément par ligne, séparateur « ; », coordonnées en mètres
 //    x_m : depuis l'axe (négatif = jardin) · y_m : depuis la ligne 0 vers la face · hauteur_m · rotation en degrés
 //    points_m (ruban), leds_m et contour_m (custom) : « x y|x y|… » en mètres, relatifs au point de l'élément, décimales avec un point
-var PLCOLS=['id','type','nom','univers','adresse','x_m','y_m','hauteur_m','rotation','pose','longueur_m','pixels','canaux_pixel','sens','densite_led_m','led_par_pixel','coupe_led','coins','points_m','leds_m','contour_m','ferme','remarque'];
+var PLCOLS=['id','type','nom','univers','adresse','x_m','y_m','hauteur_m','rotation','pose','longueur_m','pixels','canaux_pixel','sens','densite_led_m','led_par_pixel','coupe_led','coins','courbe','points_m','leds_m','contour_m','ferme','remarque'];
 function plPtsOut(L){return (L||[]).map(function(p){return (Math.round(p[0]/PPM*1000)/1000)+' '+(Math.round(p[1]/PPM*1000)/1000);}).join('|');}
 function plPtsIn(s,max){var o=[];String(s||'').split('|').slice(0,max).forEach(function(q){var m=/^\s*(-?\d+(?:[.,]\d+)?)\s+(-?\d+(?:[.,]\d+)?)\s*$/.exec(q);if(m){var x=num(m[1]),y=num(m[2]);if(Math.abs(x)<1e3&&Math.abs(y)<1e3)o.push([Math.round(x*PPM*100)/100,Math.round(y*PPM*100)/100]);}});return o;}
 function plCsvOut(){
@@ -857,7 +864,7 @@ function plCsvOut(){
     L.push(csvLine([it.uid||'',it.t,it.lbl||ty.n,it.uni==='G'?'GRAD':'U'+it.uni,it.addr||'',dec((it.x-OX)/PPM),dec((it.y-OY)/PPM),dec(+it.z||0),it.rot||0,it.pose==='v'?'debout':'a_plat',
       ty.tube?dec(+it.len||D.len):(it.t==='ruban'?dec(rbCalc(it).len):''),ty.tube?(it.px||D.px):(it.t==='ruban'?rbCalc(it).px:(it.t==='custom'?cuLeds(it).length:'')),
       (ty.tube||ty.ruban||it.t==='custom')?(it.cpp||D.cpp||R.cpp||3):'',it.dir===-1?'inverse':'normal',
-      it.t==='ruban'?(it.dens||R.dens):'',it.t==='ruban'?(it.lpp||R.lpp):'',it.t==='ruban'?(it.cut||R.cut):'',it.t==='ruban'?(it.coins==='pli'?'pli':'soudure'):'',
+      it.t==='ruban'?(it.dens||R.dens):'',it.t==='ruban'?(it.lpp||R.lpp):'',it.t==='ruban'?(it.cut||R.cut):'',it.t==='ruban'?(it.coins==='pli'?'pli':'soudure'):'',it.t==='ruban'?(it.lisse?'oui':'non'):'',
       it.t==='ruban'?plPtsOut(it.pts):'',it.t==='custom'?plPtsOut(cuLeds(it)):'',it.t==='custom'?plPtsOut(it.outline):'',it.t==='custom'?(it.closed?'oui':'non'):'',it.note||'']));});
   csvDownload('PixelPatchPlot_implantation_'+(g||'projet').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_')+(d?'_'+d:'')+'.csv',L);
 }
@@ -879,7 +886,7 @@ function plCsvIn(txt){
     var id=g(r,'id');if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&!ids[id]){it.uid=id;ids[id]=1;}
     if(it.lbl===ty.n)it.lbl='';
     if(ty.tube){var D=ty.tube;it.len=k==='tubepx'?cl(g(r,'longueur_m'),0.05,50,D.len):D.len;it.px=k==='tubepx'?Math.round(cl(g(r,'pixels'),1,1000,D.px)):D.px;}
-    if(k==='ruban'){var R=ty.ruban;it.dens=cl(g(r,'densite_led_m'),1,500,R.dens);it.lpp=Math.round(cl(g(r,'led_par_pixel'),1,100,R.lpp));it.cut=Math.round(cl(g(r,'coupe_led'),1,100,R.cut));it.coins=/^pli/i.test(g(r,'coins'))?'pli':'soudure';
+    if(k==='ruban'){var R=ty.ruban;it.dens=cl(g(r,'densite_led_m'),1,500,R.dens);it.lpp=Math.round(cl(g(r,'led_par_pixel'),1,100,R.lpp));it.cut=Math.round(cl(g(r,'coupe_led'),1,100,R.cut));it.coins=/^pli/i.test(g(r,'coins'))?'pli':'soudure';if(/^o/i.test(g(r,'courbe')))it.lisse=true;
       it.pts=plPtsIn(g(r,'points_m'),500);if(it.pts.length<2)it.pts=[[0,0],[PPM,0]];rbCalc(it);}
     if(k==='custom'){it.leds=plPtsIn(g(r,'leds_m'),4096);if(!it.leds.length){skipped++;return;}var ol=plPtsIn(g(r,'contour_m'),2000);if(ol.length)it.outline=ol;it.closed=/^o/i.test(g(r,'ferme'));it.px=it.leds.length;}
     items.push(it);});
@@ -972,7 +979,11 @@ function plInspector(){
     inp('Pixels',it.px,'number',function(v){var n=Math.round(+v);if(n>=1&&n<=1000)it.px=n;},astera?{disabled:''}:{min:'1',max:'1000'});
     sel('Canaux par pixel',[['3','3 · RGB'],['4','4 · RGBW'],['5','5 · RGBAW / RGBMA']],String(it.cpp||3),function(v){it.cpp=+v||3;});
     sel('Sens des pixels',[['1','1 → '+it.px+' (début côté gauche)'],['-1',it.px+' ← 1 (début côté droit)']],String(it.dir===-1?-1:1),function(v){it.dir=+v===-1?-1:1;});
-    lab('DMX');var dm=document.createElement('span');dm.style.fontFamily='var(--fn)';dm.style.fontSize='11px';dm.textContent=(it.px*(it.cpp||3))+' canaux ('+it.px+' px × '+(it.cpp||3)+')'+(it.px*(it.cpp||3)>512?' ⚠ plus d\'un univers':'');g.appendChild(dm);}
+    if(astera){var gs=[1,2,4,8,16,32].filter(function(n){return n<=it.px&&it.px%n===0;});
+      sel('Pixels DMX (profil)',gs.map(function(n){return [String(n),n===1?'1 (tube entier)':n+' pixels'];}),String(dmxPx(it)),function(v){var n=+v;if(n===it.px)delete it.pxg;else it.pxg=n;});
+      inp('Canaux en plus (dimmer, strobe…)',it.xch||0,'number',function(v){var n=Math.round(+v);if(n>0&&n<=8)it.xch=n;else delete it.xch;},{min:'0',max:'8'});
+      if(it.xch)sel('Place des canaux en plus',[['avant','avant les pixels (le 1er = dimmer)'],['apres','après les pixels']],it.xpos==='apres'?'apres':'avant',function(v){if(v==='apres')it.xpos='apres';else delete it.xpos;});}
+    lab('DMX');var dm=document.createElement('span');dm.style.fontFamily='var(--fn)';dm.style.fontSize='11px';var dmc=dmxCh(it);dm.textContent=dmc+' canaux ('+dmxPx(it)+' px × '+(it.cpp||3)+(it.xch?' + '+it.xch:'')+')'+(dmc>512?' ⚠ plus d\'un univers':'');g.appendChild(dm);}
   if(it.t==='custom'){var nL=cuLeds(it).length;it.px=nL;sep('Élément custom');
     sel('Canaux par pixel',[['3','3 · RGB'],['4','4 · RGBW'],['5','5 · RGBAW']],String(it.cpp||3),function(v){it.cpp=+v||3;});
     sel('Sens',[['1','ordre d\'origine'],['-1','ordre inversé']],String(it.dir===-1?-1:1),function(v){it.dir=+v===-1?-1:1;});
@@ -982,6 +993,7 @@ function plInspector(){
     inp('LED par pixel',it.lpp||RD.lpp,'number',function(v){var n=Math.round(+v);if(n>=1&&n<=100)it.lpp=n;},{min:'1'});
     inp('Coupe tous les (LED)',it.cut||RD.cut,'number',function(v){var n=Math.round(+v);if(n>=1&&n<=100)it.cut=n;},{min:'1'});
     sel('Canaux par pixel',[['3','3 · RGB'],['4','4 · RGBW'],['5','5 · RGBAW']],String(it.cpp||3),function(v){it.cpp=+v||3;});
+    sel('Tracé',[['droit','segments droits'],['lisse','courbe lissée']],it.lisse?'lisse':'droit',function(v){if(v==='lisse')it.lisse=true;else delete it.lisse;});
     sel('Coins',[['soudure','coupe + soudure'],['pli','ruban plié']],it.coins==='pli'?'pli':'soudure',function(v){it.coins=v;});
     sel('Sens des pixels',[['1','du premier point au dernier'],['-1','du dernier point au premier']],String(it.dir===-1?-1:1),function(v){it.dir=+v===-1?-1:1;});
     lab('Calcul');var rb=document.createElement('span');rb.id='rbInfo';rb.style.cssText='font-family:var(--fn);font-size:11px;line-height:1.5';g.appendChild(rb);
@@ -1149,16 +1161,17 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="config.js?v=2612072209"></script>
-<script src="extras.js?v=2612072209"></script>
-<script src="fond.js?v=2612072209"></script>
-<script src="ruban.js?v=2612072209"></script>
-<script src="custom.js?v=2612072209"></script>
-<script src="vues.js?v=2612072209"></script>
-<script src="patch.js?v=2612072209"></script>
-<script src="exports.js?v=2612072209"></script>
-<script src="mire.js?v=2612072209"></script>
-<script src="tour.js?v=2612072209"></script>
-<script src="ui.js?v=2612072209"></script>
+<script src="config.js?v=2612080011"></script>
+<script src="extras.js?v=2612080011"></script>
+<script src="fond.js?v=2612080011"></script>
+<script src="ruban.js?v=2612080011"></script>
+<script src="custom.js?v=2612080011"></script>
+<script src="outils.js?v=2612080011"></script>
+<script src="vues.js?v=2612080011"></script>
+<script src="patch.js?v=2612080011"></script>
+<script src="exports.js?v=2612080011"></script>
+<script src="mire.js?v=2612080011"></script>
+<script src="tour.js?v=2612080011"></script>
+<script src="ui.js?v=2612080011"></script>
 </body>
 </html>
