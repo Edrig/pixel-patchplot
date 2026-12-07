@@ -4,6 +4,12 @@ Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque
 
 ## 2026-12-07 — v0.2 (début) : tubes et pixels
 
+### Fond de plan importé
+- 🗺 Fond de plan (à côté de « Mode implantation sol ») : importer un plan de salle en PDF (première page) ou en image.
+- 📏 Mettre à l'échelle : cliquer les deux bouts d'une cote connue, donner sa longueur en mètres. ✥ Déplacer pour caler le fond, réglage de l'opacité.
+- Avec un fond, le plan d'exemple du Jack Jack est masqué et un projet neuf part d'un plan vide ; « Retirer le fond » le fait revenir.
+- Le fond est gardé sur l'appareil, par projet. Il ne part pas encore dans les liens de partage ni dans les projets ☁.
+
 ### Tubes LED pixel sur le plan
 - Nouveaux éléments dans la palette : Astera Titan (1,035 m, 16 pixels), Helios (0,55 m, 8 pixels), Hyperion (2,031 m, 32 pixels) et tube LED maison.
 - Chaque tube montre ses pixels, le premier en plein, et une flèche dans le sens de parcours.

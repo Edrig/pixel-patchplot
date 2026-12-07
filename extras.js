@@ -1142,7 +1142,7 @@
     window.LP_RENDER = function(){ if (plLocked() && ARM){ ARM = null; document.body.classList.remove('armed'); } lpRender(); };
     function lpRender(){ lpal.innerHTML = '';
       PLTYPES.forEach(function(k){ var left = k === 'ext' ? Infinity : plCap(k) - PL.items.filter(function(it){ return it.t === k; }).length;
-        var b = el('button', { type: 'button', 'data-t': k, 'class': (ARM === k ? 'on' : '') + (left <= 0 ? ' out' : '') }, lpal); b.innerHTML = esc(shortN(k)) + (k === 'ext' ? '' : ' <i>' + Math.max(left, 0) + '</i>');
+        var b = el('button', { type: 'button', 'data-t': k, 'class': (ARM === k ? 'on' : '') + (left <= 0 ? ' out' : '') }, lpal); b.innerHTML = esc(shortN(k)) + (left === Infinity ? '' : ' <i>' + Math.max(left, 0) + '</i>');
         if (left <= 0) b.title = 'Plus rien en stock (tout est déjà posé) : dépassement signalé';
         b.onclick = function(){ ARM = ARM === k ? null : k; document.body.classList.toggle('armed', !!ARM); lpRender(); }; });
       lpal.style.display = PL.on && !plLocked() && !svgs.sol.hasAttribute('hidden') ? '' : 'none'; }
@@ -1570,7 +1570,7 @@
   if (window.PAGE_MODE === 'son'){ var _sr7 = soRender; soRender = function(){ _sr7(); var a = el('a', { 'class': 'so-sl', href: BASE + 'setlist.html?k=' + encodeURIComponent(PL.KEY.replace('son-plateau', 'implantation-sol')) + '&v=son', title: 'Setlist du groupe, vue son : notes, effets, mutes, playback, événements minutés' }, soBar); a.textContent = '🎚 Setlist'; }; soRender();
     el('style', null, document.head).textContent = '.so-sl{font:12px var(--fn,monospace);padding:5px 10px;border:1px solid #00695C;color:#00695C;border-radius:3px;text-decoration:none}'; }
   /* ════════ 18. PRÉPARER POUR CE SOIR (HORS LIGNE) ════════ */
-  var OFF_FILES = ['', 'index.html', 'extras.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+  var OFF_FILES = ['', 'index.html', 'extras.js', 'fond.js', 'ui.js', 'ui.css', 'qr.js', 'config.js', 'favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
   function offPrep(){
     var old = $('.off-pan'); if (old){ old.remove(); return; }
     var p = el('div', { 'class': 'off-pan lib-pan' }), bar = $('#soiree'); bar.parentNode.insertBefore(p, bar.nextSibling);
