@@ -1103,21 +1103,21 @@
 
   /* ════════ 12. IMPLANTATION LUMIÈRE AU DOIGT : palette + adresse libre ════════ */
   if (window.PAGE_MODE !== 'son' && window.PLTYPES && $('#plAdd')){
-    function fpOf(t){ return Math.max((T[t] && T[t].fp) || 1, 1); }
+    function fpOf(f){ var ty = T[f.t] || {}; if (ty.tube) return Math.max(1, Math.round(+f.px || ty.tube.px || 1) * (+f.cpp || ty.tube.cpp || 3)); return Math.max(ty.fp || 1, 1); }   // tube : pixels × canaux par pixel
     function isGrad(it){ return it.uni === 'G' || (T[it.t] && T[it.t].mode === 'Gradateur'); }
     function occ(self){ var o = [], c = {};
       F.filter(function(f){ return f.v === 'grill'; }).concat(PL.items.filter(function(it){ return it !== self && it.t !== 'ext'; })).forEach(function(f){
         if (isGrad(f)){ if (/^\d+$/.test(f.addr || '')) c[+f.addr] = f; return; }
-        var m = /^(\d+)\.(\d+)$/.exec(f.addr || ''); if (m) o.push({ u: +m[1], a: +m[2], b: +m[2] + fpOf(f.t) - 1, f: f }); });
+        var m = /^(\d+)\.(\d+)$/.exec(f.addr || ''); if (m) o.push({ u: +m[1], a: +m[2], b: +m[2] + fpOf(f) - 1, f: f }); });
       return { r: o, c: c }; }
     function freeAddr(it){ var oc = occ(it);
       if (isGrad(it)){ for (var c = 1; c < 200; c++) if (!oc.c[c]) return String(c); return ''; }
-      var u = +it.uni || uniFor(it.t), n = fpOf(it.t), rs = oc.r.filter(function(r){ return r.u === u; });
+      var u = +it.uni || uniFor(it.t), n = fpOf(it), rs = oc.r.filter(function(r){ return r.u === u; });
       for (var a = 1; a + n - 1 <= 512; a++){ var b = a + n - 1, hit = rs.find(function(r){ return a <= r.b && b >= r.a; }); if (!hit) return u + '.' + String(a).padStart(3, '0'); a = hit.b; }
       return ''; }
     function clash(it){ var oc = occ(it);
       if (isGrad(it)){ var g = oc.c[+it.addr]; return g ? 'circuit déjà pris' + (g.fid ? ' par #' + g.fid : '') : ''; }
-      var m = /^(\d+)\.(\d+)$/.exec(it.addr || ''); if (!m) return it.addr ? 'format U.AAA' : ''; var a = +m[2], b = a + fpOf(it.t) - 1;
+      var m = /^(\d+)\.(\d+)$/.exec(it.addr || ''); if (!m) return it.addr ? 'format U.AAA' : ''; var a = +m[2], b = a + fpOf(it) - 1;
       if (b > 512) return 'dépasse 512';
       var h = oc.r.find(function(r){ return r.u === +m[1] && a <= r.b && b >= r.a; }); return h ? 'chevauche ' + (h.f.fid ? '#' + h.f.fid + ' ' : '') + h.f.addr : ''; }
     function uniFor(t){ var c = {}; F.concat(PL.items).forEach(function(f){ if (f.t === t && typeof f.uni === 'number') c[f.uni] = (c[f.uni] || 0) + 1; }); var k = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];

@@ -2,6 +2,14 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-07 — v0.2 (début) : tubes et pixels
+
+### Tubes LED pixel sur le plan
+- Nouveaux éléments dans la palette : Astera Titan (1,035 m, 16 pixels), Helios (0,55 m, 8 pixels), Hyperion (2,031 m, 32 pixels) et tube LED maison.
+- Chaque tube montre ses pixels, le premier en plein, et une flèche dans le sens de parcours.
+- Inspecteur : longueur et nombre de pixels (réglables sur les tubes maison), canaux par pixel (RGB, RGBW, RGBAW), sens des pixels, nombre de canaux DMX.
+- L'adresse libre proposée tient compte des pixels × canaux de chaque tube : deux tubes ne se chevauchent plus.
+
 ## 2026-12-05 — v0.1 : fork et nettoyage
 
 ### Nouveau projet : Pixel PatchPlot

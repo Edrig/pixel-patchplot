@@ -199,7 +199,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612050138">
+<link rel="stylesheet" href="ui.css?v=2612071940">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -331,7 +331,12 @@ var T={
   versa:{n:'Versatile',mode:'Gradateur',sym:'versa'},
   quartz:{n:'Quartz LED 500',mode:'Gradateur',sym:'quartz'},
   publicl:{n:'Éclairage public',mode:'Gradateur',sym:'pc'},
-  sub:{n:'Sub (son)',mode:'—',sym:'sub'}
+  sub:{n:'Sub (son)',mode:'—',sym:'sub'},
+  // ── tubes LED pixel (longueur en m, pixels, canaux par pixel, W) : fiches Astera, voir README ──
+  titan:{n:'Astera Titan',mode:'16 pixels',fp:48,sym:'tube',mfr:'Astera',inst:'Tube 1,035 m · 16 pixels · 48 W',tube:{len:1.035,px:16,cpp:3,w:48}},
+  helios:{n:'Astera Helios',mode:'8 pixels',fp:24,sym:'tube',mfr:'Astera',inst:'Tube 0,55 m · 8 pixels · 24 W',tube:{len:0.55,px:8,cpp:3,w:24}},
+  hyperion:{n:'Astera Hyperion',mode:'32 pixels',fp:96,sym:'tube',mfr:'Astera',inst:'Tube 2,031 m · 32 pixels · 92 W',tube:{len:2.031,px:32,cpp:3,w:92}},
+  tubepx:{n:'Tube LED maison',mode:'pixels à régler',fp:90,sym:'tube',inst:'Ruban WS2812 / SK6812 24 V en tube : longueur, pixels et canaux à régler sur chaque tube',tube:{len:1,px:30,cpp:3,w:0}}
 };
 
 // Coordonnées en points PDF (A3, 1/35). Centre = x 595, P1 = y 113, 81 pt = 1 m.
@@ -473,6 +478,10 @@ function sym(g,f){
   else if(s==='ledrect'){both('rect',{x:x-9,y:y-13,width:18,height:26,rx:3});[-5,0,5].forEach(function(o){e('circle',{cx:x+o,cy:y+7,r:1.8,fill:c},g);});e('line',{x1:x-6,y1:y-6,x2:x+6,y2:y-6,stroke:c,'stroke-width':'0.8'},g);}
   else if(s==='ledpar'){both('circle',{cx:x,cy:y,r:10});e('line',{x1:x-6,y1:y,x2:x+6,y2:y,stroke:c,'stroke-width':'0.8'},g);e('line',{x1:x,y1:y-6,x2:x,y2:y+6,stroke:c,'stroke-width':'0.8'},g);}
   else if(s==='strobe'){both('rect',{x:x-16,y:y-8,width:32,height:16,rx:2});e('line',{x1:x-11,y1:y,x2:x+11,y2:y,stroke:c,'stroke-width':'2'},g);}
+  else if(s==='tube'){var D=T[f.t].tube||{},len=+f.len||D.len||1,np=Math.max(1,Math.round(+f.px||D.px||1)),L=len*PPM,x0=x-L/2,cw=L/np,dr=f.dir===-1?-1:1;
+    both('rect',{x:x0,y:y-5,width:L,height:10,rx:5});
+    for(var pi=0;pi<np;pi++){var k=dr>0?pi:np-1-pi,pcx=x0+cw*(k+.5);e('circle',{cx:pcx,cy:y,r:Math.min(2.4,Math.max(.9,cw*.32)),fill:pi===0?c:'none',stroke:c,'stroke-width':pi===0?'0':'0.8','class':'px'},g);}
+    var ax=dr>0?x0+L+3:x0-3;e('path',{d:'M'+ax+' '+(y-4)+'L'+(ax+5*dr)+' '+y+'L'+ax+' '+(y+4)+'z',fill:c,'class':'px-dir'},g);}
   else if(s==='strip'){both('rect',{x:x-8,y:y-30,width:16,height:60,rx:2});for(var i=0;i<6;i++)e('circle',{cx:x,cy:y-25+i*10,r:3.3,fill:'none',stroke:c,'stroke-width':'0.9'},g);}
   else if(s==='blinder'){both('rect',{x:x-18,y:y-10,width:36,height:20,rx:2});[-8,8].forEach(function(d){e('circle',{cx:x+d,cy:y,r:6,fill:'none',stroke:c,'stroke-width':'0.9'},g);e('path',{d:'M'+(x+d-6)+','+y+' h12 M'+(x+d)+','+(y-6)+' v12',stroke:c,'stroke-width':'0.6'},g);});}
   else if(s==='nona'){/* BT-Nonabeam, vue de face à l'échelle du plan (81 pt = 1 m) d'après la photo Briteq :
@@ -665,7 +674,7 @@ Object.keys(T).forEach(function(k){
 
 // ── MODE IMPLANTATION SOL ──
 var PL={msel:[],marks:true,on:false,items:[],sel:-1,layer:null,KEY:'pp-implantation-sol'};
-var PLTYPES=['ledbeam','painte','quad','funstripe','csm','tenore','beamspot','nonabeam','atomic','acl','versa','par64','pc650','pc1000','dec','quartz','smoke','ext'];
+var PLTYPES=['titan','helios','hyperion','tubepx','ledbeam','painte','quad','funstripe','csm','tenore','beamspot','nonabeam','atomic','acl','versa','par64','pc650','pc1000','dec','quartz','smoke','ext'];
 function plBase(){return F.filter(function(f){return f.v==='sol';}).map(function(f){
   // latéraux sol : COLORado à la place des PAR trad (circuits 7/8/9 et 16/17/18)
   if(f.t==='par64')return {t:'quad',uni:6,addr:'',fid:null,x:f.x,y:f.y,rot:f.x<OX?270:90,lbl:'',note:'à la place du PAR circuit '+f.addr};
@@ -679,10 +688,10 @@ function plDraw(){
   var labs=[];var fl=e('g',{'class':'focus-layer'},PL.layer);
   PL.items.forEach(function(it,i){var fz=drawFocus(fl,{t:it.t,v:'sol',x:it.x,y:it.y,rot:it.rot,throw:it.throw,beam:it.beam},UC[it.t==='ext'?'X':(it.uni||'G')]||UC.G,null);if(fz&&(i===PL.sel))fz.classList.add('fsel');});
   PL.items.forEach(function(it,i){
-    var fake={t:it.t,uni:it.t==='ext'?'X':(it.uni||'G'),x:it.x,y:it.y,v:'sol'};
+    var fake={t:it.t,uni:it.t==='ext'?'X':(it.uni||'G'),x:it.x,y:it.y,v:'sol',len:it.len,px:it.px,dir:it.dir};
     var g=e('g',{'class':'plitem fixture-group'+((i===PL.sel||PL.msel.indexOf(i)>=0||(PL.sel>=0&&plKey(PL.items[PL.sel])&&plKey(PL.items[PL.sel])===plKey(it)))?' sel':'')},PL.layer);
     var gr=e('g',{transform:'rotate('+(it.rot||0)+' '+it.x+' '+it.y+')'},g);sym(gr,fake);
-    if(PL.marks&&['smoke','funstripe'].indexOf(it.t)<0&&T[it.t].mode!=='Gradateur'&&!T[it.t].deco){try{var lb=gr.getBBox(),bx=lb.x,by=lb.y,bw=lb.width,bh=lb.height,cx=bx+bw/2;
+    if(PL.marks&&['smoke','funstripe'].indexOf(it.t)<0&&T[it.t].sym!=='tube'&&T[it.t].mode!=='Gradateur'&&!T[it.t].deco){try{var lb=gr.getBBox(),bx=lb.x,by=lb.y,bw=lb.width,bh=lb.height,cx=bx+bw/2;
       e('line',{x1:bx+2,y1:by+bh+2.5,x2:bx+bw-2,y2:by+bh+2.5,stroke:'#1C1408','stroke-width':'2.6','stroke-linecap':'round','class':'mk'},gr);}catch(err){}}
     var u=UC[fake.uni],sy=T[it.t].sym,dy=LABEL_DY[sy]||22;if(sy==='acl')dy=-14;
     // étiquette : placée après coup, sans chevauchement (voir plLabels)
@@ -744,7 +753,7 @@ function plSet(on){PL.on=on;var tb=document.getElementById('pltools');tb.classLi
 (function(){
   var sel=document.getElementById('plType');PLTYPES.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k].n;sel.appendChild(o);});sel.value='ext';
   document.getElementById('plToggle').onclick=function(){plSet(!PL.on);};
-  document.getElementById('plAdd').onclick=function(){var k=sel.value,l=document.getElementById('plLabel').value.trim();if(!k||(k!=='ext'&&!T[k]))return;PL.items.push({t:k,uni:k==='ext'?'X':(T[k].mode==='Gradateur'?'G':6),addr:'',fid:null,x:OX+((PL.items.length%6)-3)*30,y:330+((PL.items.length%4))*25,rot:0,lbl:l});PL.sel=PL.items.length-1;plSave();plDraw();};
+  document.getElementById('plAdd').onclick=function(){var k=sel.value,l=document.getElementById('plLabel').value.trim();if(!k||(k!=='ext'&&!T[k]))return;var nw={t:k,uni:k==='ext'?'X':(T[k].mode==='Gradateur'?'G':6),addr:'',fid:null,x:OX+((PL.items.length%6)-3)*30,y:330+((PL.items.length%4))*25,rot:0,lbl:l};if(T[k].tube){nw.len=T[k].tube.len;nw.px=T[k].tube.px;nw.cpp=T[k].tube.cpp;nw.dir=1;}PL.items.push(nw);PL.sel=PL.items.length-1;plSave();plDraw();};
   function rot(d){if(PL.sel<0)return;var it=PL.items[PL.sel];it.rot=((it.rot||0)+d+360)%360;plSave();plDraw();}
   document.getElementById('plRotL').onclick=function(){rot(-15);};document.getElementById('plRotR').onclick=function(){rot(15);};
   document.getElementById('plDup').onclick=function(){if(PL.sel<0)return;var c=JSON.parse(JSON.stringify(PL.items[PL.sel]));c.x+=30;c.y+=20;c.fid=null;c.addr='';PL.items.push(c);PL.sel=PL.items.length-1;plSave();plDraw();};
@@ -898,10 +907,10 @@ function usedOn(v,k){return F.filter(function(f){return f.v===v&&f.t===k;}).leng
 })();
 // stock dans le mode implantation
 function plStock(){var over=[];Object.keys(STOCK).forEach(function(k){var sol=PL.items.filter(function(it){return it.t===k;}).length,av=STOCK[k]-usedOn('grill',k);if(sol>av)over.push(T[k].n+' : '+sol+' au sol pour '+av+' dispo');});return over;}
-function plCap(k){if(k==='ext')return Infinity;if(STOCK[k]!=null)return STOCK[k]-usedOn('grill',k);return usedOn('sol',k);}
+function plCap(k){if(k==='ext'||(T[k]&&T[k].tube))return Infinity;if(STOCK[k]!=null)return STOCK[k]-usedOn('grill',k);return usedOn('sol',k);}
 function plPalette(){var sel=document.getElementById('plType'),cur=sel.value;sel.innerHTML='';
   PLTYPES.forEach(function(k){var cap=plCap(k),placed=PL.items.filter(function(it){return it.t===k;}).length,left=cap-placed;
-    if(k!=='ext'&&left<=0)return;var o=document.createElement('option');o.value=k;o.textContent=T[k].n+(k==='ext'?'':' ('+left+' dispo)');sel.appendChild(o);});
+    if(k!=='ext'&&left<=0)return;var o=document.createElement('option');o.value=k;o.textContent=T[k].n+(left===Infinity?'':' ('+left+' dispo)');sel.appendChild(o);});
   if(Array.prototype.some.call(sel.options,function(o){return o.value===cur;}))sel.value=cur;else sel.value='ext';}
 var _plDraw2=plDraw;plDraw=function(){_plDraw2();plPalette();var h=document.querySelector('#pltools .hint');if(!h)return;var o=plStock();var w=document.getElementById('plStockWarn');if(!w){w=document.createElement('span');w.id='plStockWarn';w.style.cssText='width:100%;color:#C62828;font-size:11px';h.parentNode.insertBefore(w,h);}w.textContent=o.length?'⚠ Dépassement du stock — '+o.join(' · '):'';};
 // export : alerte stock
@@ -957,6 +966,13 @@ function plInspector(){
     inp('Fixture ID',it.fid||'','number',function(v){it.fid=v===''?null:+v;});
     inp(grad?'Circuit':'Adresse (U.AAA)',it.addr,'text',function(v){it.addr=v.trim();var m=/^(\d+)\.(\d+)$/.exec(it.addr);if(!grad&&m)it.uni=+m[1];},{placeholder:grad?'ex. 7':'ex. 6.001'});
   }
+  if(T[it.t]&&T[it.t].tube){var TD=T[it.t].tube,astera=it.t!=='tubepx';sep('Tube');
+    if(it.len==null)it.len=TD.len;if(it.px==null)it.px=TD.px;if(it.cpp==null)it.cpp=TD.cpp;
+    inp('Longueur (m)',it.len,'number',function(v){var n=parseFloat(v);if(n>0&&n<=50)it.len=Math.round(n*1000)/1000;},astera?{step:'0.01',disabled:''}:{step:'0.01',min:'0.05'});
+    inp('Pixels',it.px,'number',function(v){var n=Math.round(+v);if(n>=1&&n<=1000)it.px=n;},astera?{disabled:''}:{min:'1',max:'1000'});
+    sel('Canaux par pixel',[['3','3 · RGB'],['4','4 · RGBW'],['5','5 · RGBAW / RGBMA']],String(it.cpp||3),function(v){it.cpp=+v||3;});
+    sel('Sens des pixels',[['1','1 → '+it.px+' (début côté gauche)'],['-1',it.px+' ← 1 (début côté droit)']],String(it.dir===-1?-1:1),function(v){it.dir=+v===-1?-1:1;});
+    lab('DMX');var dm=document.createElement('span');dm.style.fontFamily='var(--fn)';dm.style.fontSize='11px';dm.textContent=(it.px*(it.cpp||3))+' canaux ('+it.px+' px × '+(it.cpp||3)+')'+(it.px*(it.cpp||3)>512?' ⚠ plus d\'un univers':'');g.appendChild(dm);}
   sep('Position');
   inp('X (m, − = jardin)',dec((it.x-OX)/PPM).replace(',','.'),'number',function(v){var n=parseFloat(v);if(!isNaN(n))it.x=Math.round(OX+n*PPM);},{step:'0.1'});
   inp('Y (m depuis P1)',dec((it.y-OY)/PPM).replace(',','.'),'number',function(v){var n=parseFloat(v);if(!isNaN(n))it.y=Math.round(OY+n*PPM);},{step:'0.1'});
@@ -1115,8 +1131,8 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="config.js?v=2612050138"></script>
-<script src="extras.js?v=2612050138"></script>
-<script src="ui.js?v=2612050138"></script>
+<script src="config.js?v=2612071940"></script>
+<script src="extras.js?v=2612071940"></script>
+<script src="ui.js?v=2612071940"></script>
 </body>
 </html>
