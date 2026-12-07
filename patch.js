@@ -24,7 +24,7 @@
   function load(){ try { C = JSON.parse(localStorage.getItem(key()) || 'null'); } catch(e){ C = null; }
     if (!C || typeof C !== 'object') C = {};
     C.nodes = (Array.isArray(C.nodes) ? C.nodes : []).filter(function(n){ return n && /^[a-z0-9]{3,12}$/.test(n.id); }).map(function(n){
-      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', x: +n.x || OX, y: +n.y || OY, z: +n.z || 0 }; });
+      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', x: +n.x || OX, y: +n.y || OY, z: +n.z || 0, ip: (typeof n.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(n.ip)) ? n.ip : '' }; });
     C.ch = (C.ch && typeof C.ch === 'object') ? C.ch : {};
     Object.keys(C.ch).forEach(function(k){ if (!/^[a-z0-9]{3,12}:\d{1,2}$/.test(k) || !Array.isArray(C.ch[k])) delete C.ch[k]; else C.ch[k] = C.ch[k].filter(function(u){ return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }); });
     C.mat = Object.assign({}, DEF_MAT, C.mat || {}); Object.keys(DEF_MAT).forEach(function(k){ C.mat[k] = Math.max(0, +C.mat[k] || DEF_MAT[k]); }); }

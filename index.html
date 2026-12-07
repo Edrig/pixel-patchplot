@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://ntfy.sh https://bobbycorp.freeboxos.fr data: blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' ws://127.0.0.1:20811 https://api.github.com https://ntfy.sh https://bobbycorp.freeboxos.fr data: blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <script>/* même origine que les autres sites edrig.github.io : toutes les clés du stockage local sont préfixées « pp: » pour ne jamais lire ni écraser leurs données */(function(){try{var SP=Storage.prototype,G=SP.getItem,S=SP.setItem,R=SP.removeItem,P='pp:';function k(t,x){try{return t===window.localStorage?P+x:x;}catch(e){return x;}}SP.getItem=function(x){return G.call(this,k(this,x));};SP.setItem=function(x,v){return S.call(this,k(this,x),v);};SP.removeItem=function(x){return R.call(this,k(this,x));};}catch(e){}})();</script>
 <script>try{if(sessionStorage.getItem('so-open'))document.documentElement.classList.add('so-boot');}catch(e){}</script><style>.so-boot #plot-grill{visibility:hidden}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=DM+Sans:wght@400;500&amp;display=swap"></noscript>
@@ -199,7 +199,7 @@ body.dark .theme-btn{border-color:#B794FF;color:#EDE9FF;box-shadow:0 0 8px rgba(
 }
 svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;stroke-opacity:.92}
 </style>
-<link rel="stylesheet" href="ui.css?v=2612072029">
+<link rel="stylesheet" href="ui.css?v=2612072032">
 </head>
 <body>
 <a href="#main" class="skip-link">Aller au contenu</a>
@@ -208,7 +208,7 @@ svg.plot text{paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-l
 <div class="title-block">
   <div>
     <h1 class="title-main">Pixel <em>PatchPlot</em></h1>
-    <div class="title-sub">Plan de tubes LED · v0.4 · plan d'exemple : Jack Jack (grill + sol)</div>
+    <div class="title-sub">Plan de tubes LED · v0.5 · plan d'exemple : Jack Jack (grill + sol)</div>
   </div>
   <div class="title-meta">
     Projecteurs DMX <span id="nDmx">—</span> &nbsp;·&nbsp; Circuits trad <span id="nGrad">—</span><br>
@@ -1195,14 +1195,15 @@ svgs.sol.addEventListener('click',function(){if(PL.on){PL.msel=[];}});
   if(typeof INS.for==='string')INS.for=-1;
   _pi();};})();
 </script>
-<script src="config.js?v=2612072029"></script>
-<script src="extras.js?v=2612072029"></script>
-<script src="fond.js?v=2612072029"></script>
-<script src="ruban.js?v=2612072029"></script>
-<script src="custom.js?v=2612072029"></script>
-<script src="vues.js?v=2612072029"></script>
-<script src="patch.js?v=2612072029"></script>
-<script src="exports.js?v=2612072029"></script>
-<script src="ui.js?v=2612072029"></script>
+<script src="config.js?v=2612072032"></script>
+<script src="extras.js?v=2612072032"></script>
+<script src="fond.js?v=2612072032"></script>
+<script src="ruban.js?v=2612072032"></script>
+<script src="custom.js?v=2612072032"></script>
+<script src="vues.js?v=2612072032"></script>
+<script src="patch.js?v=2612072032"></script>
+<script src="exports.js?v=2612072032"></script>
+<script src="mire.js?v=2612072032"></script>
+<script src="ui.js?v=2612072032"></script>
 </body>
 </html>

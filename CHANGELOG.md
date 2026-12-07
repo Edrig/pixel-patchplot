@@ -2,6 +2,14 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-07 — v0.5 : test sur place
+
+### 🧪 Test
+- Mire élément par élément, dans l'ordre des chaînes : pixel 1 en rouge, le reste en blanc (RGBW : le blanc), pour vérifier le sens et les adresses ; ◀ ▶ (ou flèches du clavier), ⏵ Auto toutes les 2,5 s, l'élément testé est sélectionné sur le plan.
+- Tout allumer, ■ Noir, intensité réglable.
+- Adresse IP de chaque contrôleur (vide = broadcast Art-Net ou multicast sACN).
+- Pont `tools/mire-bridge.py` à lancer sur le PC régie (Python 3, rien à installer) : il reçoit la mire de la page en local et l'envoie en Art-Net ou sACN, renvoie chaque univers toutes les secondes, n'accepte que cette page et n'envoie que sur le réseau local ; Ctrl+C = noir puis arrêt.
+
 ## 2026-12-07 — v0.4 : exports
 
 ### ⬇ Exports

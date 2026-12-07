@@ -16,7 +16,7 @@ Tiré de [jack-jack-lighting-plot](https://github.com/Edrig/jack-jack-lighting-p
 | v0.2 | Tubes, ruban en tracé libre, éléments custom, pixels numérotés, fond de plan à l'échelle, vues dessus / face / côté / 3D | Fait |
 | v0.3 | Patch automatique, contraintes de câblage par chaîne, réinjections, bilan d'alimentation | Fait |
 | v0.4 | Exports : MadMapper, ELM, MADRIX, feuille de patch, dossier PDF patch et câblage (MVR des tubes : plus tard) | Fait |
-| v0.5 | Pont Python Art-Net : mire tube par tube pour vérifier le sens et les adresses | À faire |
+| v0.5 | Pont Python Art-Net / sACN : mire tube par tube pour vérifier le sens et les adresses | Fait |
 
 Sans fond de plan importé, le grill et le sol du Jack Jack servent de plan d'exemple.
 
@@ -45,6 +45,8 @@ Sans fond de plan importé, le grill et le sol du Jack Jack servent de plan d'ex
 | `sw.js` | Service worker (hors ligne) |
 | `mvr/`, `vendor/pdfjs/` | MVR et GDTF, pdf.js |
 | `freebox/` | Serveur de stockage et guide d'installation |
+| `fond.js`, `ruban.js`, `custom.js`, `vues.js`, `patch.js`, `exports.js`, `mire.js` | Fond de plan, ruban, éléments custom, vues face / côté / 3D, patch et câblage, exports, test sur place |
+| `tools/mire-bridge.py` | Pont de test Art-Net / sACN à lancer sur le PC régie : `python3 tools/mire-bridge.py` |
 
 Mise en ligne d'une modification :
 
