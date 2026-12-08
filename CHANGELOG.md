@@ -2,6 +2,11 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-08 — fin des soirées héritées du plan feu
+
+- Retrait du stockage des soirées sur la Freebox et sur GitHub, du mode « soirée en direct » et de « Préparer pour ce soir » : le projet reste sur l'appareil, partage par lien, QR ou CSV. Script principal : 202 → 135 Ko.
+- Sécurité : la page ne peut plus contacter que le pont de mire local (plus d'adresse Freebox, GitHub ni ntfy).
+
 ## 2026-12-08 — univers à partir de 0
 
 - 🔌 Patch & câblage → case « Univers à partir de 0 (Art-Net) » : le premier univers devient U0 (envoyé tel quel par la mire), tout le patch suit ; décocher remet U1. Alerte si un contrôleur sACN démarre à 0 (interdit en sACN).

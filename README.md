@@ -29,14 +29,13 @@ Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un 
 
 - Éditeur de plan au sol : palette, glisser, tourner (R / Maj+R), copier-coller, annuler (Ctrl+Z / Ctrl+Y), verrou, inspecteur.
 - Interface à panneaux : rail des vues, onglets Inspecteur / Oops / Calques, recherche Ctrl+K, thème clair / sombre.
-- Projets chiffrés sur la Freebox (AES-256-GCM, mot de passe de 12 caractères minimum), synchro entre appareils, partage par lien et QR.
+- Projet gardé sur l'appareil, partage par lien et QR, import / export CSV.
 - Exports : PNG, fiche PDF, CSV.
 
 ## Données et sécurité
 
 - Le site partage l'origine `edrig.github.io` avec les autres sites du compte : toutes les clés du stockage local sont préfixées `pp:` et le cache hors ligne s'appelle `pixelpatchplot-…`, pour ne rien lire ni écraser chez eux.
 - Liens `#impl=` : le plan y est compressé, pas chiffré.
-- Pas de Freebox par défaut (`config.js` vide).
 
 ## Développement
 
@@ -45,11 +44,9 @@ Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un 
 | `index.html` | Page du plan (données des projecteurs dans le tableau `F`) |
 | `extras.js` | Fonctions communes : projets, implantation, exports, sécurité des imports… |
 | `ui.js`, `ui.css` | Interface à panneaux |
-| `config.js` | Adresse publique du stockage Freebox |
 | `sw.js` | Service worker (hors ligne) |
 | `mvr.js` | Export MVR : un tube = une fixture (GDTF généré, un pixel = une cellule), ruban et custom = une fixture par pixel rangée par élément |
 | `vendor/pdfjs/` | pdf.js (fond de plan) |
-| `freebox/` | Serveur de stockage et guide d'installation |
 | `fond.js`, `ruban.js`, `custom.js`, `outils.js`, `vues.js`, `patch.js`, `exports.js`, `mire.js` | Fond de plan, ruban, éléments custom, vues face / côté / 3D, patch et câblage, exports, test sur place |
 | `tools/mire-bridge.py` | Pont de test Art-Net / sACN à lancer sur le PC régie : `python3 tools/mire-bridge.py` |
 

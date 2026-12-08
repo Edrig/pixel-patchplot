@@ -29,13 +29,12 @@ Site statique (GitHub Pages, dépôt **public**) : **Pixel PatchPlot**, plan d'i
   - En mode strict, une déclaration de fonction dans un bloc `if` n'est visible que dans ce bloc.
   - Attention aux noms de variables d'enveloppe déjà utilisés (les `var` sont partagées dans toute l'IIFE) : une collision crée une récursion infinie.
 - `ui.js` + `ui.css` : interface à panneaux (rail des vues, frise de soirée, onglets Inspecteur / Oops / Calques, pop-ups, recherche Ctrl+K). Ne fait que déplacer et habiller les éléments existants ; les données passent par `window.XUI` (fin d'`extras.js`). `?classic` dans l'adresse = ancienne interface.
-- `config.js` (adresse Freebox, vide par défaut).
 - Coordonnées du plan d'exemple (Jack Jack) : points du plan A3, centre x = 595, perche P1 y = 113, 81 pt = 1 m. Haut du plan = lointain, jardin à gauche.
 - Éléments de décor du plan (musiciens `mus`, pratos `prato`) : `deco: true`, sans DMX, exclus des comptes, du CSV, du MVR et des adresses.
 
 ## Sécurité (dépôt et site publics)
 
-- **Tout texte venu de l'extérieur** (liens `#impl=`, `#r=`, fiches, formulaire, Freebox, tchat) est hostile :
+- **Tout texte venu de l'extérieur** (liens `#impl=`, `#ro=`, fichiers CSV importés, fonds de plan) est hostile :
   - insertion en HTML uniquement via `esc()` (ou `e()` dans `consignes.js`), sinon `textContent` ;
   - nombres forcés (`+x || 0`), identifiants limités à `[A-Za-z0-9_-]` ;
   - les données importées passent par `cleanShare()` / `cleanDeep()` dans `extras.js`.
@@ -44,8 +43,7 @@ Site statique (GitHub Pages, dépôt **public**) : **Pixel PatchPlot**, plan d'i
   - mots de passe, clé régie Freebox, jeton GitHub ;
   - numéros de téléphone personnels (en particulier celui du responsable du Jack Jack) et contacts privés des groupes ;
   - soirées réelles en clair (liens `#impl=` compris).
-- Soirées ☁ : toujours chiffrées (`seal()`, AES-GCM + PBKDF2), mot de passe de 12 caractères minimum, gardé seulement en `sessionStorage`.
-- `freebox/regie_store.py` : garder les contrôles (clé en temps constant, routes et noms de fichiers stricts, quotas, délais, versions). Ne jamais publier de fichier `__pycache__`.
+- Pas de stockage en ligne : les projets restent sur l'appareil (localStorage) ; le partage passe par lien ou CSV. Ne jamais publier de fichier `__pycache__` (`tools/`).
 
 ## Tests
 
