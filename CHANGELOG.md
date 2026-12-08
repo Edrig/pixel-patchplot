@@ -2,6 +2,12 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-08 — univers à partir de 0
+
+- 🔌 Patch & câblage → case « Univers à partir de 0 (Art-Net) » : le premier univers devient U0 (envoyé tel quel par la mire), tout le patch suit ; décocher remet U1. Alerte si un contrôleur sACN démarre à 0 (interdit en sACN).
+- Export MVR : avec cette case, U0 = univers 1 de la console (comme la grandMA : Art-Net 0 = univers 1).
+- Visite guidée à jour : export MVR pour Capture et grandMA3, option univers 0.
+
 ## 2026-12-08 — export MVR et ménage (v0.7)
 
 - ⬇ Exports → **MVR (Capture, grandMA3…)** : toute l'implantation patchée, positions 3D et adresses comprises. Chaque tube devient une fixture avec son propre GDTF (un pixel = une cellule R G B, canaux en plus en dimmer / strobe) ; les rubans et éléments custom donnent une fixture par pixel, rangées dans un groupe par élément. Pixels tournés vers le public (debout) ou vers le haut (à plat). U1 ici = univers 1 de la console.

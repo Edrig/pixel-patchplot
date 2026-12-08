@@ -104,7 +104,7 @@
     el('div', { 'class': 'mut' }, p, 'MADRIX : à l\'import, associer les colonnes Position X / Y / Z, Universe et Channel.');
     if (window.PP_MVR){ var bm = el('button', { type: 'button', 'class': 'go' }, p, '⬇ MVR (Capture, grandMA3…)'); bm.onclick = function(){ var r = PP_MVR.download(); if (!r.total){ after({ px: [], miss: [] }, 'MVR'); return; }
       msg('MVR : ' + r.fixtures + ' fixture(s) (' + r.tubes + ' tube(s), ' + r.pixels + ' pixel(s) de rubans), ' + r.gdtf + ' GDTF, ID 1 à ' + r.lastId + (r.miss.length ? ' · ⚠ ' + r.miss.length + ' élément(s) non patché(s) laissé(s) de côté' : '') + '.', !!r.miss.length); };
-      el('div', { 'class': 'mut' }, p, 'MVR : positions 3D, adresses et GDTF générés (un tube = une fixture, un pixel de ruban = une fixture, rangés par élément). U1 ici = univers 1 de la console.'); }
+      el('div', { 'class': 'mut' }, p, 'MVR : positions 3D, adresses et GDTF générés (un tube = une fixture, un pixel de ruban = une fixture, rangés par élément). ' + ((PATCH.data() || {}).z0 ? 'U0 ici = univers 1 de la console (Art-Net 0).' : 'U1 ici = univers 1 de la console.')); }
     var b4 = el('button', { type: 'button' }, p, '⬇ Feuille de patch (CSV, un élément par ligne)'); b4.onclick = function(){ var n = patchCsv(); msg(n + ' élément(s) dans la feuille de patch.'); };
     var b5 = el('button', { type: 'button' }, p, '📄 Dossier patch et câblage (à imprimer en PDF)'); b5.onclick = dossier;
     var b8 = el('button', { type: 'button' }, p, '⬇ Liste du matériel (CSV)'); b8.onclick = function(){ var M = window.PP_MATERIEL ? PP_MATERIEL() : []; if (!M.length){ msg('Rien encore : ajoute un contrôleur et chaîne les éléments.', true); return; }

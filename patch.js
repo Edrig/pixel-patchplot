@@ -24,12 +24,14 @@
   function key(){ return PL.KEY + '-cablage'; }
   function load(){ try { C = JSON.parse(localStorage.getItem(key()) || 'null'); } catch(e){ C = null; }
     if (!C || typeof C !== 'object') C = {};
+    C.z0 = C.z0 === true;   // univers comptés à partir de 0 (Art-Net)
     C.nodes = (Array.isArray(C.nodes) ? C.nodes : []).filter(function(n){ return n && /^[a-z0-9]{3,12}$/.test(n.id); }).map(function(n){
-      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(1, Math.round(+n.u0 || 1))), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', pxmaxw: Math.max(0, Math.round(+n.pxmaxw || 0)), amax: Math.max(0, +n.amax || 0), modele: String(n.modele || '').slice(0, 40), x: +n.x || OX, y: +n.y || OY, z: +n.z || 0, ip: (typeof n.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(n.ip)) ? n.ip : '' }; });
+      return { id: n.id, nom: String(n.nom || 'Contrôleur').slice(0, 30), outs: Math.min(64, Math.max(1, Math.round(+n.outs || 4))), pxmax: Math.max(1, Math.round(+n.pxmax || 680)), dmax: Math.max(0, +n.dmax || 0), u0: Math.min(128, Math.max(umin(), isFinite(+n.u0) && n.u0 !== '' && n.u0 != null ? Math.round(+n.u0) : 1)), proto: n.proto === 'sacn' ? 'sacn' : 'artnet', pxmaxw: Math.max(0, Math.round(+n.pxmaxw || 0)), amax: Math.max(0, +n.amax || 0), modele: String(n.modele || '').slice(0, 40), x: +n.x || OX, y: +n.y || OY, z: +n.z || 0, ip: (typeof n.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(n.ip)) ? n.ip : '' }; });
     C.ch = (C.ch && typeof C.ch === 'object') ? C.ch : {};
     Object.keys(C.ch).forEach(function(k){ if (!/^[a-z0-9]{3,12}:\d{1,2}$/.test(k) || !Array.isArray(C.ch[k])) delete C.ch[k]; else C.ch[k] = C.ch[k].filter(function(u){ return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }); });
     C.mat = Object.assign({}, DEF_MAT, C.mat || {}); Object.keys(DEF_MAT).forEach(function(k){ C.mat[k] = Math.max(0, +C.mat[k] || DEF_MAT[k]); });
     C.alims = (Array.isArray(C.alims) ? C.alims : []).filter(function(a){ return a && /^[a-z0-9]{3,12}$/.test(a.id); }).slice(0, 64).map(function(a){ return { id: a.id, nom: String(a.nom || 'Alim').slice(0, 30), w: Math.max(1, +a.w || 320) }; }); }
+  function umin(){ return C && C.z0 ? 0 : 1; }
   function save(){ try { localStorage.setItem(key(), JSON.stringify(C)); } catch(e){} }
   function uid(it){ if (!it.uid) it.uid = 'p' + Math.random().toString(36).slice(2, 10); return it.uid; }
   function byUid(u){ return PL.items.find(function(it){ return it.uid === u; }); }
@@ -87,6 +89,7 @@
         r.u1 = ch === 1 && u > r.u0 ? u - 1 : u;
         var pmax = kinds[4] && n.pxmaxw ? n.pxmaxw : n.pxmax; if (r.px > pmax) r.alerts.push(r.px + ' pixels pour ' + pmax + ' max par sortie' + (kinds[4] && n.pxmaxw ? ' (RGBW)' : '') + ' : couper sur une autre sortie');
         if (n.dmax && r.d1 > n.dmax) r.alerts.push('1er pixel à ' + fr(r.d1) + ' m du contrôleur (max ' + fr(n.dmax) + ' m) : ajouter un relais de signal');
+        if (n.proto === 'sacn' && r.u0 === 0) r.alerts.push('sACN : l\'univers 0 n\'existe pas (1 à 63999), commencer à 1');
         if (Object.keys(kinds).length > 1) r.alerts.push('RGB et RGBW mélangés sur la même sortie');
         if (ast > 10) r.alerts.push(ast + ' tubes Astera câblés : 10 au plus par PowerBox');
         if (n.amax){ var wf = r.items.reduce(function(s, it){ return s + (isAstera(it) || wireless(it) ? 0 : watts(it)); }, 0), amp = wf / 24; r.amp = amp;   // ruban et tubes maison alimentés par la sortie du contrôleur, en 24 V
@@ -184,7 +187,7 @@
       num(r2, 'Sorties', n.outs, function(v){ n.outs = Math.min(64, Math.max(1, Math.round(+v) || 1)); }, { min: '1', max: '64' });
       num(r2, 'Px/sortie', n.pxmax, function(v){ n.pxmax = Math.max(1, Math.round(+v) || 680); }, { min: '1' });
       num(r2, 'Dist. max (m)', n.dmax, function(v){ n.dmax = Math.max(0, +v || 0); }, { min: '0', step: '0.5', title: '0 = pas de contrôle' });
-      num(r2, 'Univers départ', n.u0, function(v){ n.u0 = Math.min(128, Math.max(1, Math.round(+v) || 1)); }, { min: '1', max: '128' });
+      num(r2, 'Univers départ', n.u0, function(v){ var k = Math.round(+v); n.u0 = Math.min(128, Math.max(umin(), isNaN(k) ? umin() : k)); }, { min: String(umin()), max: '128' });
       num(r2, 'Hauteur (m)', n.z, function(v){ n.z = +v || 0; }, { step: '0.1' });
       for (var o = 1; o <= n.outs; o++) (function(o){ var k = n.id + ':' + o, r = res.outs.find(function(z){ return z.n === n && z.o === o; }), row = el('div', { 'class': 'out' }, b);
         var sw = el('i', null, row); sw.style.background = r ? r.color : 'var(--rule,#C8B888)';
@@ -196,8 +199,13 @@
         c.onclick = function(){ if (LINK && LINK.k === k){ stopModes(); refresh(); } else startLink(k); };
         if (C.ch[k] && C.ch[k].length){ var v = el('button', { type: 'button', title: 'Vider la chaîne' }, bt, '⌫'); v.onclick = function(){ delete C.ch[k]; save(); plDraw(); refresh(); }; } })(o);
     });
+    var zr = el('label', { 'class': 'row', title: 'Art-Net compte ses univers à partir de 0. Coché, le premier univers est U0 (envoyé tel quel) ; décoché, U1.' }, p), zc = el('input', { type: 'checkbox' }, zr); el('span', null, zr, 'Univers à partir de 0 (Art-Net)');
+    zc.checked = !!C.z0; zc.onchange = function(){ var on = zc.checked, d = on ? -1 : 1; C.z0 = on;
+      C.nodes.forEach(function(n){ n.u0 = Math.min(128, Math.max(umin(), n.u0 + d)); });   // le premier univers suit : U1 → U0, ou U0 → U1
+      PL.items.forEach(function(it){ if (it.chain || !it.addr) return; var m = /^(\d+)\.(\d+)$/.exec(it.addr); if (m){ var u = Math.max(umin(), +m[1] + d); it.addr = u + '.' + m[2]; it.uni = u; } });   // adresses posées à la main
+      var any = PL.items.some(function(it){ return it.chain; }); save(); if (any) compute(true); if (typeof plSave === 'function') plSave(); plDraw(); refresh(); };
     var ad = el('div', { 'class': 'row' }, p), ab = el('button', { type: 'button' }, ad, '+ Contrôleur'); ab.onclick = function(){
-      var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', nm = L[C.nodes.length % 26] || 'N', last = C.nodes[C.nodes.length - 1], u0 = 1;
+      var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', nm = L[C.nodes.length % 26] || 'N', last = C.nodes[C.nodes.length - 1], u0 = umin();
       if (last){ var r = compute(false), mx = last.u0; r.outs.forEach(function(z){ if (z.n === last) mx = Math.max(mx, z.u1); }); u0 = mx + 1; }
       var vb = SOL.viewBox.baseVal; C.nodes.push({ id: Math.random().toString(36).slice(2, 9), nom: nm, modele: 'Bincolor BC-204', outs: 4, pxmax: 680, pxmaxw: 512, amax: 7, dmax: 6, u0: Math.min(128, u0), proto: 'artnet', x: Math.round(vb.x + 40), y: Math.round(vb.y + vb.height - 40), z: 0 }); save(); plDraw(); refresh(); };
     var pb = el('button', { type: 'button', 'class': 'go', title: 'Calcule univers et adresses de tous les éléments chaînés' }, ad, '⚡ Patcher'); pb.onclick = function(){ var r = compute(true); plSave(); plDraw(); refresh();

@@ -3,7 +3,7 @@
      canaux en plus avant ou après les pixels : le 1er en dimmer) ; tubes identiques = même GDTF ;
    - ruban et élément custom (ou tube coupé sur deux univers) : une fixture « Pixel » par pixel, rangées dans un groupe par élément ;
    - positions en mm (X vers cour, Y vers le lointain, Z en haut, public côté −Y), pixels tournés vers le public (debout) ou vers le haut (à plat) ;
-   - adresse absolue = (univers − 1) × 512 + canal, avec les univers numérotés comme ici (U1 = univers 1 de la console). */
+   - adresse absolue = (univers − 1) × 512 + canal : U1 d'ici = univers 1 de la console ; avec « univers à partir de 0 », U0 = univers 1 (comme grandMA : Art-Net 0 = univers 1). */
 (function(){
   'use strict';
   if (typeof PL === 'undefined' || typeof pxWorld !== 'function' || !window.EXPORTS || !window.PATCH) return;
@@ -106,7 +106,8 @@
       return '<Fixture name="' + x(name) + '" uuid="' + uuid() + '"><Matrix>' + m + '</Matrix><GDTFSpec>' + x(g.file) + '</GDTFSpec><GDTFMode>' + x(g.mode) + '</GDTFMode>'
         + '<FixtureID>' + id + '</FixtureID><FixtureIDNumeric>' + id + '</FixtureIDNumeric><UnitNumber>0</UnitNumber>'
         + '<Addresses><Address break="0">' + addr + '</Address></Addresses><CustomId>0</CustomId></Fixture>'; }
-    function abs(u, ch){ return (Math.max(1, u) - 1) * 512 + ch; }
+    var z0 = !!(PATCH.data() || {}).z0;   // univers à partir de 0 : U0 = univers 1 de la console (grandMA : Art-Net 0 = univers 1)
+    function abs(u, ch){ return Math.max(0, u + (z0 ? 1 : 0) - 1) * 512 + ch; }
     byIt.forEach(function(g){
       var it = g.it, px = g.px.slice().sort(function(a, b){ return a.i - b.i; }), ty = T[it.t] || {}, name = String(it.lbl || ty.n || it.t);
       var P = px.map(function(p){ return toMvr(p.p); }), f = frame(it, P), cp = px[0].cp;

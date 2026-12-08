@@ -33,7 +33,7 @@
 
   /* ── étapes ── */
   var STEPS = [
-    { t: 'Bienvenue dans Pixel PatchPlot', h: 'En deux minutes : poser des tubes LED sur un plan, voir chaque pixel, patcher, câbler et sortir les fichiers pour MadMapper. La démo est une scène de 12 × 8 m.' },
+    { t: 'Bienvenue dans Pixel PatchPlot', h: 'En deux minutes : poser des tubes LED sur un plan, voir chaque pixel, patcher, câbler et sortir les fichiers pour MadMapper, Capture ou la grandMA3. La démo est une scène de 12 × 8 m.' },
     { s: '#plan', t: 'Les vues', h: 'Dessus pour placer les éléments, Face et Côté pour les hauteurs, 3D pour tourner autour de l\'installation.', pre: function(){ closePanels(); showSol(); } },
     { s: '#plToggle', t: 'Modifier l\'implantation', h: 'L\'implantation s\'affiche verrouillée. « ✎ Modifier l\'implantation » ouvre la palette et les outils ; « ✓ Terminer » la reverrouille.', pre: function(){ showSol(); if (window.PL_LOCK) PL_LOCK(true); } },
     { s: '.lp-pal', t: 'La palette', h: 'Astera Titan, Helios, Hyperion, tube maison, ruban, et tes éléments custom enregistrés. Un clic sur un modèle, puis un clic sur le plan pour le poser.', pre: function(){ showSol(); if (window.PL_LOCK) PL_LOCK(false); } },
@@ -43,8 +43,8 @@
     { s: '#cuBtn', t: 'Éléments custom', h: 'Anneau, arc, rectangle, étoile, panneau en grille (en serpentin…), ou points importés. Enregistrés dans la palette, ils se posent comme un tube.', pre: function(){ showSol(); if (window.PL_LOCK) PL_LOCK(false); } },
     { s: '#fdBtn', t: 'Fond de plan', h: 'Importe le plan de la salle (PDF ou image) et mets-le à l\'échelle en cliquant les deux bouts d\'une cote connue.' },
     { s: '#plot-vue', t: 'Vue 3D', h: 'Chaque pixel à sa vraie place : glisser pour tourner, molette ou pincement pour zoomer, double-clic pour recadrer.', pre: function(){ closePanels(); if (window.VUES) VUES.open('3d'); } },
-    { s: '#ppPan', t: 'Patch et câblage', h: 'Un contrôleur, ses sorties, les éléments chaînés dans l\'ordre. ⚡ Patcher calcule univers et adresses ; les alertes et le bilan (câble, watts, alims) suivent.', pre: function(){ showSol(); closePanels(); if (window.PATCH) PATCH.panel(); } },
-    { s: '#exPan', t: 'Exports', h: 'MadMapper, ENTTEC ELM, MADRIX, feuille de patch, dossier PDF, et l\'implantation en CSV à réimporter.', pre: function(){ closePanels(); if (window.EXPORTS) EXPORTS.panel(); } },
+    { s: '#ppPan', t: 'Patch et câblage', h: 'Un contrôleur, ses sorties, les éléments chaînés dans l\'ordre. ⚡ Patcher calcule univers et adresses ; les alertes et le bilan (câble, watts, alims) suivent. Tes contrôleurs comptent à partir de l\'univers 0 ? Coche « Univers à partir de 0 ».', pre: function(){ showSol(); closePanels(); if (window.PATCH) PATCH.panel(); } },
+    { s: '#exPan', t: 'Exports', h: 'MVR pour Capture et la grandMA3 (positions 3D, adresses et GDTF des tubes), MadMapper, ENTTEC ELM, MADRIX, feuille de patch, dossier PDF, et l\'implantation en CSV à réimporter.', pre: function(){ closePanels(); if (window.EXPORTS) EXPORTS.panel(); } },
     { s: '#miBtn', t: 'Test sur place', h: 'Avec le petit pont Python sur le PC régie : mire élément par élément, pixel 1 en rouge, pour vérifier sens et adresses.', pre: function(){ closePanels(); showSol(); } },
     { t: 'À toi de jouer', h: 'Dans la démo, rien n\'est gardé. « Quitter la démo » ramène à ton projet, vide au départ : pose un fond de plan, puis tes tubes.', pre: function(){ closePanels(); showSol(); if (window.PL_LOCK) PL_LOCK(true); } }
   ];
