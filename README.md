@@ -21,6 +21,7 @@ Tiré de [jack-jack-lighting-plot](https://github.com/Edrig/jack-jack-lighting-p
 | v0.4 | Exports : MadMapper, ELM, MADRIX, feuille de patch, dossier PDF patch et câblage (MVR des tubes : plus tard) | Fait |
 | v0.5 | Pont Python Art-Net / sACN : mire tube par tube pour vérifier le sens et les adresses | Fait |
 | v0.6 | Matériel à sortir, alims affectées, Astera sans fil, zones interdites, copies en série, courbes, aperçu d'effets, contrôleurs et profils Astera | Fait |
+| v0.7 | Export MVR (Capture, grandMA3) avec GDTF générés ; ménage du code hérité du plan feu | Fait |
 
 Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un fond de plan ou on pose directement les éléments. L'implantation s'exporte et se réimporte en CSV (⬇ Exports).
 
@@ -29,7 +30,7 @@ Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un 
 - Éditeur de plan au sol : palette, glisser, tourner (R / Maj+R), copier-coller, annuler (Ctrl+Z / Ctrl+Y), verrou, inspecteur.
 - Interface à panneaux : rail des vues, onglets Inspecteur / Oops / Calques, recherche Ctrl+K, thème clair / sombre.
 - Projets chiffrés sur la Freebox (AES-256-GCM, mot de passe de 12 caractères minimum), synchro entre appareils, partage par lien et QR.
-- Exports : PNG, fiche PDF, CSV, MVR.
+- Exports : PNG, fiche PDF, CSV.
 
 ## Données et sécurité
 
@@ -46,7 +47,8 @@ Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un 
 | `ui.js`, `ui.css` | Interface à panneaux |
 | `config.js` | Adresse publique du stockage Freebox |
 | `sw.js` | Service worker (hors ligne) |
-| `mvr/`, `vendor/pdfjs/` | MVR et GDTF, pdf.js |
+| `mvr.js` | Export MVR : un tube = une fixture (GDTF généré, un pixel = une cellule), ruban et custom = une fixture par pixel rangée par élément |
+| `vendor/pdfjs/` | pdf.js (fond de plan) |
 | `freebox/` | Serveur de stockage et guide d'installation |
 | `fond.js`, `ruban.js`, `custom.js`, `outils.js`, `vues.js`, `patch.js`, `exports.js`, `mire.js` | Fond de plan, ruban, éléments custom, vues face / côté / 3D, patch et câblage, exports, test sur place |
 | `tools/mire-bridge.py` | Pont de test Art-Net / sACN à lancer sur le PC régie : `python3 tools/mire-bridge.py` |

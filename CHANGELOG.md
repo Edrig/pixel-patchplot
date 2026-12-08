@@ -2,6 +2,11 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-08 — export MVR et ménage (v0.7)
+
+- ⬇ Exports → **MVR (Capture, grandMA3…)** : toute l'implantation patchée, positions 3D et adresses comprises. Chaque tube devient une fixture avec son propre GDTF (un pixel = une cellule R G B, canaux en plus en dimmer / strobe) ; les rubans et éléments custom donnent une fixture par pixel, rangées dans un groupe par élément. Pixels tournés vers le public (debout) ou vers le haut (à plat). U1 ici = univers 1 de la console.
+- Ménage du code hérité du plan feu (éditeur de grill, CSV du patch du grill, ancien export MVR du Jack Jack, feuille de route de salle) : le script principal passe de 287 à 202 Ko, chargement plus rapide. Le carnet de pannes (🔧 dans l'inspecteur) est gardé.
+
 ## 2026-12-08 — contrôleur Bincolor BC-204
 
 - Préréglage Bincolor BC-204 (fiche Bincolor) : Art-Net, 4 sorties SPI, 680 pixels RGB ou 512 RGBW par sortie, 7 A par sortie (fusible 7,5 A). C'est le contrôleur proposé par défaut avec « + Contrôleur », et celui de la démo.
