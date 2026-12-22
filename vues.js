@@ -61,6 +61,7 @@
     var r = Math.max(2, S * 0.025), n = 0;
     E.forEach(function(e){ var Q = e.P.map(pick), ge = sv('g', { 'class': 'vu-el', style: 'cursor:move' }, g);
       if (Q.length) sv('path', { d: 'M' + Q.map(function(q){ return q[0] * S + ' ' + -q[1] * S; }).join('L'), fill: 'none', stroke: 'transparent', 'stroke-width': r * 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ge);   // zone de prise
+      if (isSel(e.it) && Q.length) sv('path', { d: 'M' + Q.map(function(q){ return q[0] * S + ' ' + -q[1] * S; }).join('L') + (Q.length === 1 ? 'l0.01 0' : ''), fill: 'none', stroke: '#FFC400', 'stroke-width': r * 5, 'stroke-opacity': '.55', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ge);   // sélectionné
       if (e.line && Q.length > 1) sv('path', { d: 'M' + Q.map(function(q){ return q[0] * S + ' ' + -q[1] * S; }).join('L'), fill: 'none', stroke: e.c, 'stroke-width': r * 2.6, 'stroke-opacity': '.18', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ge);
       Q.forEach(function(q, i){ var ci = sv('circle', { cx: q[0] * S, cy: -q[1] * S, r: r, fill: i === 0 ? e.c : '#fff', stroke: e.c, 'stroke-width': r * 0.4 }, ge); DOTS.push({ el: ci, p: e.P[i], i: i, n: e.P.length, c: e.c }); n++; });
       var top = Q.reduce(function(m, q){ return q[1] > m[1] ? q : m; }, Q[0]); tx(ge, top[0] * S, -top[1] * S - r * 3, e.name, { fs: fs * 0.8, fill: e.c });
@@ -68,14 +69,17 @@
       ge.addEventListener('pointerdown', function(ev){ var it = e.it; if (!PL.items || PL.items.indexOf(it) < 0) return; ev.preventDefault(); var m0 = toM(ev), x0 = it.x, y0 = it.y, z0 = +it.z || 0, moved = false; FREEZE = true;
         function mv(e2){ var m = toM(e2), dh = Math.round((m[0] - m0[0]) / 0.05) * 0.05, dz = Math.round((m[1] - m0[1]) / 0.05) * 0.05; if (!moved && Math.abs(dh) < 0.05 && Math.abs(dz) < 0.05) return; moved = true;
           if (kind === 'face') it.x = Math.round(x0 + dh * PPM); else it.y = Math.round(y0 + dh * PPM); it.z = Math.round((z0 + dz) * 100) / 100; flat(kind); }
-        function up(){ window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); FREEZE = false; if (moved){ PL.sel = PL.items.indexOf(it); plSave(); } else flat(kind); }
+        function up(){ window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); FREEZE = false; if (moved){ PL.sel = PL.items.indexOf(it); plSave(); } else selectIt(it); }
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }); });
     function toM(ev){ var q = svg.createSVGPoint(); q.x = ev.clientX; q.y = ev.clientY; q = q.matrixTransform(svg.getScreenCTM().inverse()); return [q.x / S, -q.y / S]; }
     info.textContent = E.length + ' élément' + (E.length > 1 ? 's' : '') + ' · ' + n + ' pixel' + (n > 1 ? 's' : '') + ' · carreaux de 1 m · glisser un élément pour le déplacer ' + (kind === 'face' ? '(jardin / cour et hauteur)' : '(profondeur et hauteur)') + ', aimanté à 5 cm'; }
+  function isSel(it){ return PL.sel >= 0 && PL.items[PL.sel] === it; }
+  function selectIt(it){ var i = it ? PL.items.indexOf(it) : -1; PL.sel = i; if (PL.msel) PL.msel = []; plDraw(); if (typeof plInspector === 'function'){ var on = PL.on; PL.on = true; try { plInspector(); } finally { PL.on = on; } } redraw(); }   // l'inspecteur s'ouvre aussi depuis une vue
+  function redraw(){ if (CUR === '3d') d3(); else if (CUR) flat(CUR); if (FX.mode) fxGo(); }
   function avg(P, f){ var s = 0; P.forEach(function(p){ s += f(p); }); return P.length ? s / P.length : 0; }
 
   /* ── 3D : projection en perspective, à la souris ou au doigt ── */
-  var CAM = { yaw: -35, pitch: 28, zoom: 1 };
+  var CAM = { yaw: -35, pitch: 28, zoom: 1, px: 0, py: 0 };
   function d3(){ svg.innerHTML = ''; DOTS = []; var E = collect(), all = []; E.forEach(function(e){ all = all.concat(e.P); });
     var F = window.FOND && FOND.get && FOND.get(), b = [Infinity, -Infinity, Infinity, -Infinity, 0, 2];
     all.forEach(function(p){ b[0] = Math.min(b[0], p[0]); b[1] = Math.max(b[1], p[0]); b[2] = Math.min(b[2], p[1]); b[3] = Math.max(b[3], p[1]); b[4] = Math.min(b[4], p[2]); b[5] = Math.max(b[5], p[2]); });
@@ -86,7 +90,7 @@
     function proj(p){ var x = p[0] - cx, y = p[1] - cy, z = p[2] - cz;   // monde : X cour, Y face, Z haut → caméra
       var x1 = x * cyw - y * syw, y1 = x * syw + y * cyw;   // tour autour de la verticale
       var depth = y1 * cp + z * sp, up = z * cp - y1 * sp;   // inclinaison
-      var d = dist + depth; if (d < 0.1) d = 0.1; var k = fz / d; return [Wv / 2 + x1 * k, Hv / 2 - up * k, d, k]; }
+      var d = dist + depth; if (d < 0.1) d = 0.1; var k = fz / d; return [Wv / 2 + x1 * k + (CAM.px || 0), Hv / 2 - up * k + (CAM.py || 0), d, k]; }
     svg.setAttribute('viewBox', '0 0 ' + Wv + ' ' + Hv);
     var g = sv('g', null, svg);
     // sol : fond de plan s'il y en a un, quadrillage de 1 m
@@ -99,27 +103,35 @@
     tx(g, lj[0], lj[1], 'JARDIN', { fs: 11 }); tx(g, lc[0], lc[1], 'COUR', { fs: 11 }); tx(g, ll[0], ll[1], 'LOINTAIN', { fs: 11 }); tx(g, lf[0], lf[1], 'FACE', { fs: 11 });
     // pixels, du plus loin au plus près ; fil de chaque élément
     var dots = [], n = 0;
-    E.forEach(function(e){ var Q = e.P.map(proj);
+    E.forEach(function(e, ei){ var Q = e.P.map(proj);
+      if (isSel(e.it) && Q.length) sv('path', { d: 'M' + Q.map(function(q){ return q[0] + ' ' + q[1]; }).join('L') + (Q.length === 1 ? 'l0.01 0' : ''), fill: 'none', stroke: '#FFC400', 'stroke-width': 12, 'stroke-opacity': '.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
       if (e.line && Q.length > 1) sv('path', { d: 'M' + Q.map(function(q){ return q[0] + ' ' + q[1]; }).join('L'), fill: 'none', stroke: e.c, 'stroke-width': 3, 'stroke-opacity': '.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
       e.P.forEach(function(p, i){ var q = Q[i]; if (p[2] > 0.01){ var f0 = proj([p[0], p[1], 0]); if (i === 0 || i === e.P.length - 1) sv('line', { x1: q[0], y1: q[1], x2: f0[0], y2: f0[1], stroke: e.c, 'stroke-width': 0.5, 'stroke-opacity': '.35', 'stroke-dasharray': '3 3' }, g); }
-        dots.push({ q: q, c: e.c, first: i === 0, p: p, i: i, n: e.P.length }); n++; }); });
+        dots.push({ q: q, c: e.c, first: i === 0, p: p, i: i, n: e.P.length, ei: ei }); n++; }); });
     dots.sort(function(a, c){ return c.q[2] - a.q[2]; });
-    dots.forEach(function(d){ var r = Math.max(1.2, Math.min(5, d.q[3] * 0.022)), ci = sv('circle', { cx: d.q[0], cy: d.q[1], r: r, fill: d.first ? d.c : '#fff', stroke: d.c, 'stroke-width': Math.max(0.5, r * 0.35) }, g); DOTS.push({ el: ci, p: d.p, i: d.i, n: d.n, c: d.c }); });
+    dots.forEach(function(d){ var r = Math.max(1.2, Math.min(5, d.q[3] * 0.022)), ci = sv('circle', { cx: d.q[0], cy: d.q[1], r: r, fill: d.first ? d.c : '#fff', stroke: d.c, 'stroke-width': Math.max(0.5, r * 0.35), 'data-ei': d.ei, style: 'cursor:pointer' }, g); DOTS.push({ el: ci, p: d.p, i: d.i, n: d.n, c: d.c }); });
     E.forEach(function(e){ var top = e.P.reduce(function(m, p){ return p[2] > m[2] ? p : m; }, e.P[0]), q = proj(top); tx(g, q[0], q[1] - 9, e.name, { fs: 10, fill: e.c }); });
-    info.textContent = E.length + ' élément' + (E.length > 1 ? 's' : '') + ' · ' + n + ' pixels · glisser pour tourner, molette ou pincement pour zoomer, double-clic pour recadrer'; }
+    info.textContent = E.length + ' élément' + (E.length > 1 ? 's' : '') + ' · ' + n + ' pixels · glisser pour tourner, molette ou pincement pour zoomer, double-clic pour recadrer · Maj + glisser (ou clic droit) pour déplacer · clic sur un pixel = sélection'; D3E = E; }
 
   // rotation / zoom
-  var drag = null, pinch = null, ptrs = {};
+  var drag = null, pinch = null, ptrs = {}, D3E = [], moved3 = false;
+  svg.addEventListener('click', function(e){ if (!CUR || CUR === '3d' || FREEZE) return; if (!(e.target.closest && e.target.closest('.vu-el')) && PL.sel >= 0) selectIt(null); });   // clic dans le vide = désélection
+  svg.addEventListener('contextmenu', function(e){ if (CUR === '3d') e.preventDefault(); });
+  function vbPt(e){ var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = Math.max(vb.width / r.width, vb.height / r.height); return [(e.clientX - r.left - (r.width - vb.width / k) / 2) * k, (e.clientY - r.top - (r.height - vb.height / k) / 2) * k, k]; }
   svg.addEventListener('pointerdown', function(e){ if (CUR !== '3d') return; ptrs[e.pointerId] = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId);
-    var ids = Object.keys(ptrs); if (ids.length === 2){ var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: CAM.zoom }; drag = null; } else drag = { x: e.clientX, y: e.clientY, yaw: CAM.yaw, pitch: CAM.pitch }; });
+    var ids = Object.keys(ptrs); if (ids.length === 2){ var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: CAM.zoom }; drag = null; } else { drag = { x: e.clientX, y: e.clientY, yaw: CAM.yaw, pitch: CAM.pitch, px: CAM.px, py: CAM.py, pan: e.shiftKey || e.button === 2, k: vbPt(e)[2] }; moved3 = false; } });
   svg.addEventListener('pointermove', function(e){ if (CUR !== '3d' || !ptrs[e.pointerId]) return; ptrs[e.pointerId] = [e.clientX, e.clientY];
     var ids = Object.keys(ptrs);
     if (pinch && ids.length === 2){ var a = ptrs[ids[0]], b = ptrs[ids[1]]; CAM.zoom = Math.max(0.3, Math.min(6, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / (pinch.d || 1))); d3(); if (FX.mode) fxGo(); return; }
-    if (!drag) return; CAM.yaw = drag.yaw + (e.clientX - drag.x) * 0.4; CAM.pitch = Math.max(-5, Math.min(89, drag.pitch + (e.clientY - drag.y) * 0.3)); d3(); if (FX.mode) fxGo(); });
-  function up(e){ delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) pinch = null; if (!Object.keys(ptrs).length) drag = null; }
+    if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) moved3 = true; if (!moved3) return;
+    if (drag.pan){ CAM.px = drag.px + (e.clientX - drag.x) * drag.k; CAM.py = drag.py + (e.clientY - drag.y) * drag.k; d3(); if (FX.mode) fxGo(); return; }
+    CAM.yaw = drag.yaw + (e.clientX - drag.x) * 0.4; CAM.pitch = Math.max(-5, Math.min(89, drag.pitch + (e.clientY - drag.y) * 0.3)); d3(); if (FX.mode) fxGo(); });
+  function up(e){ if (CUR === '3d' && drag && !moved3 && e.type === 'pointerup' && Object.keys(ptrs).length === 1){ var t = document.elementFromPoint(e.clientX, e.clientY), ei = t && t.getAttribute && t.getAttribute('data-ei'); selectIt(ei != null && D3E[+ei] ? D3E[+ei].it : null); }
+    delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) pinch = null; if (!Object.keys(ptrs).length) drag = null; }
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  svg.addEventListener('wheel', function(e){ if (CUR !== '3d') return; e.preventDefault(); CAM.zoom = Math.max(0.3, Math.min(6, CAM.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); d3(); if (FX.mode) fxGo(); }, { passive: false });
-  svg.addEventListener('dblclick', function(){ if (CUR !== '3d') return; CAM = { yaw: -35, pitch: 28, zoom: 1 }; d3(); if (FX.mode) fxGo(); });
+  svg.addEventListener('wheel', function(e){ if (CUR !== '3d') return; e.preventDefault(); var z0 = CAM.zoom, m = vbPt(e); CAM.zoom = Math.max(0.3, Math.min(6, CAM.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));   // zoom vers la souris
+    var f = CAM.zoom / z0, ox = 500 + (CAM.px || 0), oy = 300 + (CAM.py || 0); CAM.px = (CAM.px || 0) + (m[0] - ox) * (1 - f); CAM.py = (CAM.py || 0) + (m[1] - oy) * (1 - f); d3(); if (FX.mode) fxGo(); }, { passive: false });
+  svg.addEventListener('dblclick', function(){ if (CUR !== '3d') return; CAM = { yaw: -35, pitch: 28, zoom: 1, px: 0, py: 0 }; d3(); if (FX.mode) fxGo(); });
 
   /* ── aperçu d'effets sur les pixels (face, côté, 3D) ── */
   var DOTS = [], FX = { mode: '', speed: 1, color: '#ff3b30', src: null, w: 0, h: 0 }, RAF = 0, T0 = 0, CV = document.createElement('canvas'), CX = CV.getContext('2d', { willReadFrequently: true }), VID = null, IMGD = null;

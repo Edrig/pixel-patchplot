@@ -2,6 +2,18 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-22 — repris du plan feu
+
+- Nouveau menu « 🧰 Outils » (rail et barre du plan), 4 onglets, avec CSV et impression / PDF :
+  - ✅ Contrôle : éléments non câblés ou sans adresse, canaux en double, plus de 512 canaux, sorties et alims surchargées, pannes ; un clic ouvre l'élément ;
+  - ⚡ Phases : alims, éléments sans alim et contrôleurs répartis sur L1 / L2 / L3 (auto ou à la main), calibre, alerte au-delà de 80 % et de 20 % de déséquilibre, courant de neutre ;
+  - 🌐 Réseau : par contrôleur, sorties → univers, Art-Net (net.sub.uni) ou sACN, canaux utilisés, IP et masque (gardés sur l'appareil) ;
+  - 🏷 Étiquettes : éléments (avec QR), contrôleurs, alims, câbles data (une à chaque bout) ; planches Avery, Brother, Dymo, rubans 12 / 24 mm, taille libre ou papier à découper, exemplaires, 1re étiquette libre d'une planche entamée.
+- Export MVR : deux boutons, « grandMA3 » (pixels des rubans rangés par élément) et « Capture / MagicQ » sans groupes, car Capture ne lit pas les fixtures rangées dans un groupe.
+- Vues Face, Côté, 3D : clic sur un élément = sélection (entouré en jaune, ouvert dans l'inspecteur), clic dans le vide = désélection. 3D : la molette zoome vers la souris, Maj + glisser (ou clic droit) déplace.
+- Panneau : après une désélection, retour à l'onglet d'avant (Calques, Oops…). Boutons de l'inspecteur à 32 px sur écran tactile.
+- Visite guidée : étape « Outils ».
+
 ## 2026-12-08 — fin des soirées héritées du plan feu
 
 - Retrait du stockage des soirées sur la Freebox et sur GitHub, du mode « soirée en direct » et de « Préparer pour ce soir » : le projet reste sur l'appareil, partage par lien, QR ou CSV. Script principal : 202 → 135 Ko.

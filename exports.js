@@ -102,8 +102,10 @@
     var b2 = el('button', { type: 'button' }, p, '⬇ ENTTEC ELM (pixels en 3D, mm)'); b2.onclick = function(){ after(elm(), 'ELM'); };
     var b3 = el('button', { type: 'button' }, p, '⬇ MADRIX 5 (liste de fixtures)'); b3.onclick = function(){ after(madrix(OPT.view, OPT.ppm), 'MADRIX'); };
     el('div', { 'class': 'mut' }, p, 'MADRIX : à l\'import, associer les colonnes Position X / Y / Z, Universe et Channel.');
-    if (window.PP_MVR){ var bm = el('button', { type: 'button', 'class': 'go' }, p, '⬇ MVR (Capture, grandMA3…)'); bm.onclick = function(){ var r = PP_MVR.download(); if (!r.total){ after({ px: [], miss: [] }, 'MVR'); return; }
+    if (window.PP_MVR){ var mv = function(flat){ var r = PP_MVR.download({ flat: flat }); if (!r.total){ after({ px: [], miss: [] }, 'MVR'); return; }
       msg('MVR : ' + r.fixtures + ' fixture(s) (' + r.tubes + ' tube(s), ' + r.pixels + ' pixel(s) de rubans), ' + r.gdtf + ' GDTF, ID 1 à ' + r.lastId + (r.miss.length ? ' · ⚠ ' + r.miss.length + ' élément(s) non patché(s) laissé(s) de côté' : '') + '.', !!r.miss.length); };
+      var bm = el('button', { type: 'button', 'class': 'go' }, p, '⬇ MVR grandMA3'); bm.onclick = function(){ mv(false); };
+      var bc = el('button', { type: 'button', 'class': 'go', title: 'Pixels des rubans sans groupe : Capture et MagicQ ne lisent pas les fixtures rangées dans un groupe' }, p, '⬇ MVR Capture / MagicQ'); bc.onclick = function(){ mv(true); };
       el('div', { 'class': 'mut' }, p, 'MVR : positions 3D, adresses et GDTF générés (un tube = une fixture, un pixel de ruban = une fixture, rangés par élément). ' + ((PATCH.data() || {}).z0 ? 'U0 ici = univers 1 de la console (Art-Net 0).' : 'U1 ici = univers 1 de la console.')); }
     var b4 = el('button', { type: 'button' }, p, '⬇ Feuille de patch (CSV, un élément par ligne)'); b4.onclick = function(){ var n = patchCsv(); msg(n + ' élément(s) dans la feuille de patch.'); };
     var b5 = el('button', { type: 'button' }, p, '📄 Dossier patch et câblage (à imprimer en PDF)'); b5.onclick = dossier;

@@ -124,7 +124,8 @@
       // pixel par pixel, rangés dans un groupe
       var pg = spec('px|' + cp, function(){ return { name: 'Pixel ' + colsOf(cp).map(function(a){ return ATTR[a][0]; }).join(''), len: .02, xs: [0], cp: cp, xn: 0, pxSize: .02 }; });
       var kids = px.map(function(p, j){ nPix++; return fixture(name + ' · ' + (p.i + 1), mtx(f, P[j]), pg, abs(p.u, p.ch), fid++); }).join('');
-      body.push('<GroupObject name="' + x(name) + '" uuid="' + uuid() + '"><Matrix>{1,0,0}{0,1,0}{0,0,1}{0,0,0}</Matrix><ChildList>' + kids + '</ChildList></GroupObject>');
+      if (opt.flat) body.push(kids);   // Capture / MagicQ : pas de groupe (Capture ne lit pas les fixtures rangées dans un groupe)
+      else body.push('<GroupObject name="' + x(name) + '" uuid="' + uuid() + '"><Matrix>{1,0,0}{0,1,0}{0,0,1}{0,0,0}</Matrix><ChildList>' + kids + '</ChildList></GroupObject>');
     });
     var gp = (document.getElementById('plGroup') || {}).value || 'Pixel PatchPlot';
     var scene = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<GeneralSceneDescription verMajor="1" verMinor="6" provider="Pixel PatchPlot" providerVersion="0.7">'
@@ -133,7 +134,7 @@
   }
   function download(opt){ var r = build(opt); if (!r.total) return r;
     var nm = String((document.getElementById('plGroup') || {}).value || 'pixel-patchplot').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'pixel-patchplot';
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data], { type: 'application/octet-stream' })); a.download = nm + '.mvr'; document.body.appendChild(a); a.click();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.data], { type: 'application/octet-stream' })); a.download = nm + (opt && opt.flat ? '_sans-groupes' : '') + '.mvr'; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800); return r; }
   window.PP_MVR = { build: build, download: download, gdtf: gdtf, zip: zip };
 })();

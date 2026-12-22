@@ -263,3 +263,5 @@ body.sh:has(#sc) #shRail{display:none}
   .sh #soiree .sh-add{flex:0 0 48px;min-height:40px;font-size:10px}
   .sh #soiree>label{flex:0 0 auto;font-size:10px;max-width:84px;line-height:1.2}
 }
+/* cibles tactiles : 32 px au moins sur écran tactile (boutons de l'inspecteur) */
+@media (pointer:coarse){.nav-fx,#multiBtn,#selClear{min-width:32px;min-height:32px}}

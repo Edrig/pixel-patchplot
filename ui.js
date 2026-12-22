@@ -13,6 +13,7 @@
   function el(tag, attrs, parent, txt){ var n = document.createElement(tag); if (attrs) for (var k in attrs){ if (k === 'html') n.innerHTML = attrs[k]; else n.setAttribute(k, attrs[k]); } if (txt != null) n.textContent = txt; if (parent) parent.appendChild(n); return n; }
   function toast(t, ms){ if (X) X.toast(esc(t), [], ms || 3000); }
   var ICO = {
+    tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
     plan: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M8 9v11M16 9v11"/>',
     cons: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     son: '<path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="8" width="4" height="3"/><rect x="10" y="13" width="4" height="3"/><rect x="16" y="6" width="4" height="3"/>',
@@ -103,11 +104,12 @@
     el('div', { 'class': 'sh-sep' }, R);
   }
   el('div', { 'class': 'sh-sp' }, R);
+  if (window.OUTILS_PP) RX.tools = ri('tools', 'Outils', function(){ OUTILS_PP.open(); }, { title: 'Outils : contrôle, phases, réseau, étiquettes' });
   RX.theme = ri('theme', 'Thème', function(){ fire('theme'); setTimeout(railLabels, 50); });
   RX.lock = ri('lock', 'Régie', function(){ fire('lock'); });
   RX.help = ri('help', 'Aide', function(){ fire('help'); });
   /* téléphone : la barre du bas garde l'essentiel, le reste passe dans « Plus » (sinon les derniers boutons sortent de l'écran) */
-  (function(){ var sec = [R.querySelector('[data-v="mat"]'), RX.lib, RX.theme, RX.lock, RX.help].filter(Boolean); if (sec.length < 2) return;
+  (function(){ var sec = [R.querySelector('[data-v="mat"]'), RX.tools, RX.lib, RX.theme, RX.lock, RX.help].filter(Boolean); if (sec.length < 2) return;
     sec.forEach(function(b){ b.classList.add('sh-2'); });
     var mb = el('button', { type: 'button', 'class': 'sh-ri sh-more', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, R); mb.innerHTML = '<b aria-hidden="true">⋯</b><span>Plus</span>';
     mb.addEventListener('click', function(){ var old = $('.sh-mpop'); if (old){ old.remove(); mb.setAttribute('aria-expanded', 'false'); return; }
@@ -217,7 +219,13 @@
     PANES.insp.appendChild(insp); if (PANES.calq) PANES.calq.appendChild(cq);
     if (defs.length < 2) tl.style.display = 'none';
     tab('insp');
-    var ib = $('#ib'); if (ib) new MutationObserver(function(){ if (!ib.querySelector('.iempty') && SIDE.dataset.t !== 'insp') tab('insp'); grpBox(ib); }).observe(ib, { childList: true }); }
+    // sélection → Inspecteur ; désélection → retour à l'onglet d'avant (Calques, Oops…) s'il est toujours là
+    var ib = $('#ib'), BACK = null; if (ib) new MutationObserver(function(){ var empty = !!ib.querySelector('.iempty');
+      if (!empty && SIDE.dataset.t !== 'insp'){ BACK = SIDE.dataset.t; tab('insp'); }
+      else if (empty && BACK && SIDE.dataset.t === 'insp'){ var b = TABS[BACK]; if (b && !b.hidden) tab(BACK); BACK = null; }
+      else if (empty) BACK = null;
+      grpBox(ib); }).observe(ib, { childList: true });
+    Object.keys(TABS).forEach(function(k){ TABS[k].addEventListener('click', function(){ BACK = null; }); }); }
   // groupings touchés par la sélection (multi-sélection au plan, ou éléments de l'implantation)
   function grpBox(ib){ var G0 = window.GRP, Fx = window.F; if (!G0 || !Fx || SON) return;
     var fids = [], multi = false;

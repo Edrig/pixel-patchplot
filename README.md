@@ -45,6 +45,7 @@ Le site s'ouvre sur un plan vide (règle et quadrillage de 1 m) ; on importe un 
 | `extras.js` | Fonctions communes : projets, implantation, exports, sécurité des imports… |
 | `ui.js`, `ui.css` | Interface à panneaux |
 | `sw.js` | Service worker (hors ligne) |
+| `feuilles.js` | Menu 🧰 Outils : contrôle, phases, réseau, étiquettes |
 | `mvr.js` | Export MVR : un tube = une fixture (GDTF généré, un pixel = une cellule), ruban et custom = une fixture par pixel rangée par élément |
 | `vendor/pdfjs/` | pdf.js (fond de plan) |
 | `fond.js`, `ruban.js`, `custom.js`, `outils.js`, `vues.js`, `patch.js`, `exports.js`, `mire.js` | Fond de plan, ruban, éléments custom, vues face / côté / 3D, patch et câblage, exports, test sur place |
