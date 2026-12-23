@@ -109,6 +109,7 @@
       el('div', { 'class': 'mut' }, p, 'MVR : positions 3D, adresses et GDTF générés (un tube = une fixture, un pixel de ruban = une fixture, rangés par élément). ' + ((PATCH.data() || {}).z0 ? 'U0 ici = univers 1 de la console (Art-Net 0).' : 'U1 ici = univers 1 de la console.')); }
     var b4 = el('button', { type: 'button' }, p, '⬇ Feuille de patch (CSV, un élément par ligne)'); b4.onclick = function(){ var n = patchCsv(); msg(n + ' élément(s) dans la feuille de patch.'); };
     var b5 = el('button', { type: 'button' }, p, '📄 Dossier patch et câblage (à imprimer en PDF)'); b5.onclick = dossier;
+    if (window.PP_SYNO){ var bs = el('button', { type: 'button', title: 'Secteur → alims → contrôleurs → sorties → éléments, export PNG et PDF' }, p, '🗺 Schéma synoptique de câblage (PNG, PDF)'); bs.onclick = function(){ close(); PP_SYNO.open(); }; }   // synoptique.js
     var b8 = el('button', { type: 'button' }, p, '⬇ Liste du matériel (CSV)'); b8.onclick = function(){ var M = window.PP_MATERIEL ? PP_MATERIEL() : []; if (!M.length){ msg('Rien encore : ajoute un contrôleur et chaîne les éléments.', true); return; }
       dl(proj() + '_materiel.csv', ['quantite;materiel'].concat(M.map(function(m){ return m.n + ';' + csvCell(m.k, ';'); })).join('\r\n')); msg(M.length + ' ligne(s) de matériel.'); };
     el('div', { 'class': 'mut' }, p, 'Implantation : un élément par ligne (type, position, hauteur, pose, pixels, tracé des rubans, LED des éléments custom), à garder, modifier dans un tableur ou réimporter.');
