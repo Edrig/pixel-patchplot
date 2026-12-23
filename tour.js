@@ -5,7 +5,7 @@
   function $(s){ return document.querySelector(s); }
   function el(tag, attrs, parent, text){ var n = document.createElement(tag); for (var k in attrs || {}) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; }
   var BASE = location.pathname.replace(/[^\/]*$/, '');
-  function closePanels(){ ['#ppPan', '#exPan', '#miPan', '#cuPan', '#fdPan'].forEach(function(s){ var p = $(s); if (p) p.remove(); }); }
+  function closePanels(){ ['#ppPan', '#exPan', '#miPan', '#cuPan', '#fdPan'].forEach(function(s){ var p = $(s); if (p) p.remove(); }); [window.PP_DEVIS, window.OUTILS_PP, window.PP_SYNO].forEach(function(m){ try { if (m && m.close) m.close(); } catch(e){} }); }
   function showSol(){ if (typeof show === 'function') show('sol'); if (window.PL && !PL.on && typeof plSet === 'function') plSet(true, true); }
 
   /* ── au chargement : implantation visible ; démo : patch calculé ── */
@@ -44,8 +44,9 @@
     { s: '#fdBtn', t: 'Fond de plan', h: 'Importe le plan de la salle (PDF ou image) et mets-le à l\'échelle en cliquant les deux bouts d\'une cote connue.' },
     { s: '#plot-vue', t: 'Vue 3D', h: 'Chaque pixel à sa vraie place : glisser pour tourner, molette ou pincement pour zoomer vers la souris, Maj + glisser pour déplacer, double-clic pour recadrer. Un clic sur un pixel ouvre l\'élément dans l\'inspecteur.', pre: function(){ closePanels(); if (window.VUES) VUES.open('3d'); } },
     { s: '#ppPan', t: 'Patch et câblage', h: 'Un contrôleur, ses sorties, les éléments chaînés dans l\'ordre. ⚡ Patcher calcule univers et adresses ; les alertes et le bilan (câble, watts, alims) suivent. Tes contrôleurs comptent à partir de l\'univers 0 ? Coche « Univers à partir de 0 ».', pre: function(){ showSol(); closePanels(); if (window.PATCH) PATCH.panel(); } },
-    { s: '#exPan', t: 'Exports', h: 'MVR grandMA3, ou Capture / MagicQ sans groupes (positions 3D, adresses et GDTF des tubes), MadMapper, ENTTEC ELM, MADRIX, feuille de patch, dossier PDF, et l\'implantation en CSV à réimporter.', pre: function(){ closePanels(); if (window.EXPORTS) EXPORTS.panel(); } },
+    { s: '#exPan', t: 'Exports', h: 'MVR grandMA3, ou Capture / MagicQ sans groupes (positions 3D, adresses et GDTF des tubes), MadMapper, ENTTEC ELM, MADRIX, feuille de patch, dossier PDF, schéma synoptique de câblage, et l\'implantation en CSV à réimporter.', pre: function(){ closePanels(); if (window.EXPORTS) EXPORTS.panel(); } },
     { s: '#otBtn', t: 'Outils', h: 'Contrôle de l\'installation (non câblé, canaux en double, surcharges, pannes), répartition sur les phases, feuille réseau avec les IP, étiquettes à imprimer (Avery, Brother, Dymo) pour tubes, contrôleurs, alims et câbles.', pre: function(){ closePanels(); showSol(); } },
+    { s: '#dvBtn', t: 'Devis', h: 'La liste du matériel chiffrée : achat ou location à la journée, main-d\'œuvre, transport, marge, remise, TVA, acompte. Les prix restent sur ton appareil pour le devis suivant. Export PDF et CSV.', pre: function(){ closePanels(); showSol(); } },
     { s: '#miBtn', t: 'Test sur place', h: 'Avec le petit pont Python sur le PC régie : mire élément par élément, pixel 1 en rouge, pour vérifier sens et adresses.', pre: function(){ closePanels(); showSol(); } },
     { t: 'À toi de jouer', h: 'Dans la démo, rien n\'est gardé. « Quitter la démo » ramène à ton projet, vide au départ : pose un fond de plan, puis tes tubes.', pre: function(){ closePanels(); showSol(); if (window.PL_LOCK) PL_LOCK(true); } }
   ];

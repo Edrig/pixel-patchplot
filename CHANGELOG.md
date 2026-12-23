@@ -2,6 +2,17 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Mis à jour à chaque mise en ligne.
 
+## 2026-12-24 — électrique, alims, synoptique et devis
+
+- Chute de tension calculée sur chaque ruban et tube : tension (5 / 12 / 24 / 48 V), section du câble d'alim et longueur, avec la section conseillée ou l'endroit où réinjecter. Nouveau choix dans l'inspecteur : « Alim du pixel » par la sortie du contrôleur ou à part (réinjection).
+- Images par seconde affichées par sortie pixel, alerte sous 30 images/s avec le nombre de pixels max par sortie ; alerte quand un câble data dépasse 5 m (à surveiller) ou 10 m (booster ou pixel relais). Seuils réglables.
+- Fusible conseillé par sortie, alerte au-delà de 80 % de charge d'une alim en continu, rappel « masse commune » quand un contrôleur a des éléments sur plusieurs alims.
+- Alimentations : modèles Mean Well (LRS, HLG, ELG, RSP, SE) qui remplissent nom, tension et puissance ; alerte si la tension d'une alim ne correspond pas aux éléments branchés, ou si un Astera est mis sur une alim LED. Tension réglable sur rubans, tubes maison et custom (auto : 24 V pour le BTF, 5 V pour le 60 LED/m).
+- Répartiteur à fusibles (6, 12 ou 18 départs, 30 A) au choix sur chaque alim, compté dans le matériel à sortir, avec alerte s'il manque des départs ou s'il dépasse 30 A.
+- 🗺 Schéma synoptique de câblage (⬇ Exports et 🔌) : secteur, alims, répartiteurs, contrôleurs, sorties et éléments, data en couleur par univers, alim en rouge et noir, watts et ampères partout ; export PNG et PDF.
+- 💶 Devis (barre du plan, rail, ⬇ Exports) : matériel chiffré ligne par ligne, prix d'achat et de location à la journée retenus sur l'appareil, lignes perso, main-d'œuvre en jours ou en heures, transport, marge, remise, TVA ou « TVA non applicable, art. 293 B du CGI », acompte ; PDF A4 avec « Bon pour accord » et CSV. Coordonnées de l'émetteur gardées sur l'appareil seulement.
+- Outils → ✅ Contrôle : chaque point à vérifier donne une piste de correction. Visite guidée : étape Devis.
+
 ## 2026-12-22 — repris du plan feu
 
 - Nouveau menu « 🧰 Outils » (rail et barre du plan), 4 onglets, avec CSV et impression / PDF :

@@ -54,6 +54,7 @@
   function cableType(it){ return isAstera(it) ? 'Câble combiné Astera (data + alim)' : it.t === 'tubepx' ? 'Câble XLR (tube maison)' : 'Câble data pixel (3 fils)'; }
   function cut(len){ var L = len * 1.1, o = []; while (L > STD[STD.length - 1]){ o.push(STD[STD.length - 1]); L -= STD[STD.length - 1]; } for (var i = 0; i < STD.length; i++){ if (L <= STD[i]){ o.push(STD[i]); break; } } return o; }   // +10 % de mou
   function materiel(res){ var L = {}, add = function(k, n){ L[k] = (L[k] || 0) + n; };
+    if (window.PP_ALIMS) (C.alims || []).forEach(function(a){ var R = PP_ALIMS.rep(a.rep); if (R) add(R.n + ' (' + R.a + ' A)', 1); });   // répartiteurs à fusibles
     res.outs.forEach(function(r){ r.segs.forEach(function(s){ cut(s.len).forEach(function(m){ add(cableType(s.to) + ' · ' + m + ' m', 1); }); });
       var ast = r.items.filter(function(it){ return isAstera(it) && !wireless(it); }).length; if (ast) add('PowerBox Astera (10 tubes)', Math.ceil(ast / 10));
       r.items.forEach(function(it){ if (it.t === 'tubepx' && !wireless(it)) add('Tube maison : connecteurs XLR (entrée + sortie)', 1); }); });

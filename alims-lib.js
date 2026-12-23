@@ -88,7 +88,7 @@
 
   /* ── inspecteur : tension de l'élément ── */
   if (typeof plInspector === 'function'){ var _piA = plInspector; plInspector = function(){ _piA.apply(this, arguments); var it = PL.items[PL.sel]; if (!PL.on || !it || ['ruban', 'tubepx', 'custom'].indexOf(it.t) < 0) return;
-    var ib = document.getElementById('ib'), box = ib && ib.querySelector('.pli'); if (!box || box.querySelector('.pa-ins')) return;
+    var ib = document.getElementById('ib'), box = ib && ib.querySelector('.pli'); if (!box || box.querySelector('.pa-ins') || window.ELEC) return;   // elec.js a déjà son champ Tension
     var l = el('label', { 'class': 'pa-ins' }, box, 'Tension'); l.style.cssText = 'font-size:11px'; var w = el('span', { 'class': 'pa-ins' }, box), se = el('select', null, w), au = autoVolt(it);
     el('option', { value: '' }, se, au ? 'auto (' + au + ' V)' : '— inconnue —'); VOLTS.forEach(function(v){ el('option', { value: String(v) }, se, v + ' V'); });
     se.value = VOLTS.indexOf(+it.volt) >= 0 ? String(+it.volt) : ''; se.onchange = function(){ if (se.value) it.volt = +se.value; else delete it.volt; plSave(); if ($('#ppPan')) PATCH.panel(true); }; }; }

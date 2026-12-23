@@ -28,7 +28,8 @@
     o.dmax = Math.min(500, o.dmax); o.dwarn = Math.min(o.dwarn, o.dmax); o.fps = Math.min(240, o.fps);
     return o; }
   function setCfg(k, v){ var C = PATCH.data(); if (!C) return; C.mat = C.mat || {}; var c = cfg(); c[k] = v; C.mat.el = c; }
-  function volt(it){ return clampIn(it.volt, VOLTS, cfg().volt); }
+  function volt(it){ if (VOLTS.indexOf(+it.volt) >= 0) return +it.volt; var a = window.PP_ALIMS ? PP_ALIMS.voltOf(it) : 0; return a || cfg().volt; }   // réglée sur l'élément, sinon auto (ruban 60 LED/m en 5 V…), sinon celle du projet
+  function autoV(it){ var a = window.PP_ALIMS ? PP_ALIMS.voltOf(Object.assign({}, it, { volt: undefined })) : 0; return a || cfg().volt; }
   function sec(it){ return clampIn(it.sec, SECS, cfg().sec); }
   function sep(it){ return it.pwr === 'sep'; }   // alimenté à part (réinjection), pas par la sortie du contrôleur
   function lalim(it){ var v = +it.lalim; return isFinite(v) && v > 0 ? Math.min(200, v) : null; }
@@ -140,7 +141,7 @@
     function row(lbl){ el('label', { 'class': 'pp-el' }, box, lbl); return el('span', { 'class': 'pp-el' }, box); }
     function sel(lbl, opts, val, on){ var s = el('select', { 'aria-label': lbl }, row(lbl)); opts.forEach(function(o){ el('option', { value: o[0] }, s, o[1]); }); s.value = val; s.onchange = function(){ on(s.value); ch(); }; return s; }
     el('div', { 'class': 'sep pp-el' }, box, 'Électrique');
-    sel('Tension', [['', 'projet (' + c.volt + ' V)']].concat(VOLTS.map(function(v){ return [String(v), v + ' V']; })), it.volt && VOLTS.indexOf(+it.volt) >= 0 ? String(it.volt) : '', function(v){ if (v) it.volt = +v; else delete it.volt; });
+    sel('Tension', [['', 'auto (' + autoV(it) + ' V)']].concat(VOLTS.map(function(v){ return [String(v), v + ' V']; })), it.volt && VOLTS.indexOf(+it.volt) >= 0 ? String(it.volt) : '', function(v){ if (v) it.volt = +v; else delete it.volt; });
     sel('Alim du pixel', [['', 'par la sortie du contrôleur'], ['sep', 'à part (réinjection)']], sep(it) ? 'sep' : '', function(v){ if (v) it.pwr = 'sep'; else delete it.pwr; });
     var w = row('Câble alim (m)'), i = el('input', { type: 'number', min: '0', step: '0.5', value: lalim(it) == null ? '' : String(lalim(it)), placeholder: 'auto', title: 'Vide = longueur du câble data (par la sortie) ou ' + fr(c.lalim) + ' m (alim à part)' }, w);
     i.style.width = '70px'; i.onchange = function(){ var v = +i.value; if (isFinite(v) && v > 0) it.lalim = Math.min(200, v); else delete it.lalim; ch(); };
