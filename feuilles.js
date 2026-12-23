@@ -73,6 +73,7 @@
     function add(g, t, it){ rows.push([g, t, it ? nm(it) + ' · ' + tn(it) : '']); go.push(it || null); }
     res.outs.forEach(function(r){ r.alerts.forEach(function(a){ add('⚠', r.n.nom + ' · sortie ' + r.o + ' : ' + a, r.items[0]); }); });
     res.free.forEach(function(it){ if (!wl(it)) add('⚠', 'non câblé sur un contrôleur (pas de chaîne data)', it); });
+    if (window.PP_ALIMS) PP_ALIMS.alerts().forEach(function(x){ add('⚠', x.t, x.it); });   // tension des alims, répartiteurs (alims-lib.js)
     O.miss.forEach(function(it){ add('⚠', 'sans adresse DMX (⚡ Patcher ou adresse à la main)', it); });
     Object.keys(O.by).forEach(function(u){ var U = O.by[u]; U.ov.forEach(function(o){ add('⚠', 'U' + u + ' : canal ' + o.c + ' utilisé par ' + o.its.map(nm).join(' et '), o.its[0]); }); if (U.max > 512) add('⚠', 'U' + u + ' : dépasse 512 canaux', U.its[U.its.length - 1]); });
     res.byAlim.forEach(function(b){ if (b.over) add('⚠', 'alim « ' + b.a.nom + ' » : ' + Math.round(b.w) + ' W pour ' + b.a.w + ' W (marge ' + C.mat.marge + ' % comprise)', null); });

@@ -30,7 +30,9 @@
     C.ch = (C.ch && typeof C.ch === 'object') ? C.ch : {};
     Object.keys(C.ch).forEach(function(k){ if (!/^[a-z0-9]{3,12}:\d{1,2}$/.test(k) || !Array.isArray(C.ch[k])) delete C.ch[k]; else C.ch[k] = C.ch[k].filter(function(u){ return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }); });
     C.mat = Object.assign({}, DEF_MAT, C.mat || {}); Object.keys(DEF_MAT).forEach(function(k){ C.mat[k] = Math.max(0, +C.mat[k] || DEF_MAT[k]); });
-    C.alims = (Array.isArray(C.alims) ? C.alims : []).filter(function(a){ return a && /^[a-z0-9]{3,12}$/.test(a.id); }).slice(0, 64).map(function(a){ return { id: a.id, nom: String(a.nom || 'Alim').slice(0, 30), w: Math.max(1, +a.w || 320) }; }); }
+    C.alims = (Array.isArray(C.alims) ? C.alims : []).filter(function(a){ return a && /^[a-z0-9]{3,12}$/.test(a.id); }).slice(0, 64).map(function(a){ var o = { id: a.id, nom: String(a.nom || 'Alim').slice(0, 30), w: Math.max(1, +a.w || 320) };
+      if ([5, 12, 24, 48].indexOf(+a.v) >= 0) o.v = +a.v; if (typeof a.modele === 'string' && /^[a-z0-9-]{1,24}$/.test(a.modele)) o.modele = a.modele; if (typeof a.rep === 'string' && /^[a-z0-9-]{1,12}$/.test(a.rep)) o.rep = a.rep;   // tension, modèle et répartiteur (alims-lib.js)
+      return o; }); }
   function umin(){ return C && C.z0 ? 0 : 1; }
   function save(){ try { localStorage.setItem(key(), JSON.stringify(C)); } catch(e){} }
   function uid(it){ if (!it.uid) it.uid = 'p' + Math.random().toString(36).slice(2, 10); return it.uid; }
@@ -239,6 +241,7 @@
     num(mt, 'Réinjection tous les (m)', C.mat.rmax, function(v){ C.mat.rmax = Math.max(0.1, +v || 5); }, { min: '0.1', step: '0.5' });
     num(mt, 'Intensité moyenne sur batterie (%)', C.mat.intens, function(v){ C.mat.intens = Math.min(100, Math.max(1, +v || 50)); }, { min: '1', max: '100' });
     el('div', { 'class': 'mut' }, p, 'Astera : watts de la fiche constructeur (Titan 48 W, Helios 24 W, Hyperion 92 W).');
+    if (window.PP_ALIMS) PP_ALIMS.panel(p, refresh);   // bibliothèque d'alims, tension, répartiteur (alims-lib.js)
     if (sc) p.scrollTop = sc; }
   function close(){ stopModes(); var p = $('#ppPan'); if (p) p.remove(); }
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('#ppPan') && !LINK && !PLACE) close(); });
