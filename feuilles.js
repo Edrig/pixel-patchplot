@@ -69,9 +69,10 @@
     return { by: by, miss: P.miss }; }
 
   /* ── ✅ contrôle ── */
-  R.chk = function(p){ var res = PATCH.compute(false), C = PATCH.data(), O = occupancy(), rows = [['', 'Quoi', 'Élément']], go = [];
-    function add(g, t, it){ rows.push([g, t, it ? nm(it) + ' · ' + tn(it) : '']); go.push(it || null); }
-    res.outs.forEach(function(r){ r.alerts.forEach(function(a){ add('⚠', r.n.nom + ' · sortie ' + r.o + ' : ' + a, r.items[0]); }); });
+  R.chk = function(p){ var res = PATCH.compute(false), C = PATCH.data(), O = occupancy(), rows = [['', 'Quoi', 'Élément', 'Correction']], go = [], E = window.ELEC;
+    function add(g, t, it, fx){ rows.push([g, t, it ? nm(it) + ' · ' + tn(it) : '', fx || (E ? E.fix(t.replace(/^.*? · sortie \d+ : /, '')) : '')]); go.push(it || null); }
+    res.outs.forEach(function(r){ r.alerts.forEach(function(a, i){ add('⚠', r.n.nom + ' · sortie ' + r.o + ' : ' + a, (r.ael && r.ael[i]) || r.items[0], r.fx && r.fx[i]); }); });
+    (res.elec || []).forEach(function(a){ add('⚡', a.t, a.it, a.fix); });
     res.free.forEach(function(it){ if (!wl(it)) add('⚠', 'non câblé sur un contrôleur (pas de chaîne data)', it); });
     O.miss.forEach(function(it){ add('⚠', 'sans adresse DMX (⚡ Patcher ou adresse à la main)', it); });
     Object.keys(O.by).forEach(function(u){ var U = O.by[u]; U.ov.forEach(function(o){ add('⚠', 'U' + u + ' : canal ' + o.c + ' utilisé par ' + o.its.map(nm).join(' et '), o.its[0]); }); if (U.max > 512) add('⚠', 'U' + u + ' : dépasse 512 canaux', U.its[U.its.length - 1]); });

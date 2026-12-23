@@ -92,9 +92,10 @@
         if (n.proto === 'sacn' && r.u0 === 0) r.alerts.push('sACN : l\'univers 0 n\'existe pas (1 à 63999), commencer à 1');
         if (Object.keys(kinds).length > 1) r.alerts.push('RGB et RGBW mélangés sur la même sortie');
         if (ast > 10) r.alerts.push(ast + ' tubes Astera câblés : 10 au plus par PowerBox');
-        if (n.amax){ var wf = r.items.reduce(function(s, it){ return s + (isAstera(it) || wireless(it) ? 0 : watts(it)); }, 0), amp = wf / 24; r.amp = amp;   // ruban et tubes maison alimentés par la sortie du contrôleur, en 24 V
-          if (amp > n.amax) r.alerts.push('≈ ' + fr(amp) + ' A en 24 V sur la sortie (max ' + fr(n.amax) + ' A) : alimenter le ruban à part (réinjection)'); }
+        if (n.amax){ var E = window.ELEC, amp = r.items.reduce(function(s, it){ return s + (isAstera(it) || wireless(it) || (E && E.sep(it)) ? 0 : watts(it) / (E ? E.volt(it) : 24)); }, 0); r.amp = amp;   // ruban et tubes maison alimentés par la sortie du contrôleur (tension : elec.js, 24 V sinon)
+          if (amp > n.amax) r.alerts.push('≈ ' + fr(amp) + ' A sur la sortie (max ' + fr(n.amax) + ' A) : alimenter le ruban à part (réinjection)'); }
         if (window.PP_ZONES) r.segs.forEach(function(s){ var a = [OX + s.a[0] * PPM, OY + s.a[1] * PPM], b = [OX + s.b[0] * PPM, OY + s.b[1] * PPM]; PP_ZONES.hits(a, b).forEach(function(z){ var m = 'câble vers ' + (s.to.lbl || T[s.to.t].n) + ' : traverse « ' + z + ' »'; if (r.alerts.indexOf(m) < 0) r.alerts.push(m); }); });
+        if (window.ELEC) ELEC.out(r, n);   // chute de tension, images/s, longueur data, fusible
         res.outs.push(r); res.totW += r.w; res.totPx += r.px; res.totCable += r.cable;
         u = r.u1 + 1; }   // chaque sortie part sur un univers neuf
     });
@@ -110,6 +111,7 @@
     // Astera sans fil, sur batterie : 1 h 45 à pleine puissance, 20 h au plus (fiches Astera)
     var wl = PL.items.filter(function(it){ return wireless(it); }); res.wl = wl.length; res.auto = Math.min(20, 1.75 / Math.max(0.01, C.mat.intens / 100));
     res.mat = materiel(res);
+    if (window.ELEC) ELEC.glob(res, C);   // alims chargées en continu, masse commune
     return res; }
 
   /* ── dessin sur le plan sol : contrôleurs, chaînes, réinjections ── */
@@ -193,7 +195,7 @@
         var sw = el('i', null, row); sw.style.background = r ? r.color : 'var(--rule,#C8B888)';
         var tx = el('span', null, row);
         if (r){ tx.textContent = 'Sortie ' + o + ' · ' + r.items.length + ' él. · ' + r.px + ' px · U' + r.u0 + (r.u1 > r.u0 ? '–' + r.u1 : '') + ' · ' + fr(r.cable) + ' m data · ' + Math.round(r.w) + ' W' + (r.amp != null && r.amp > 0.05 ? ' · ≈ ' + fr(r.amp) + ' A sur la sortie' : '');
-          r.alerts.forEach(function(a){ el('div', { 'class': 'al' }, tx, '⚠ ' + a); }); }
+          r.alerts.forEach(function(a, i){ el('div', { 'class': 'al' }, tx, '⚠ ' + a + (r.fx && r.fx[i] ? ' → ' + r.fx[i] : '')); }); if (r.elec) el('div', { 'class': 'mut' }, tx, '⚡ ' + r.elec); }
         else tx.textContent = 'Sortie ' + o + ' · vide';
         var bt = el('div', { 'class': 'row' }, row), c = el('button', { type: 'button', 'class': LINK && LINK.k === k ? 'on' : '' }, bt, LINK && LINK.k === k ? '✓' : '✚ Chaîner');
         c.onclick = function(){ if (LINK && LINK.k === k){ stopModes(); refresh(); } else startLink(k); };
@@ -220,7 +222,8 @@
     if (res.wl) el('div', null, bl, '📶 ' + res.wl + ' Astera sans fil sur batterie : autonomie ≈ ' + fr(res.auto) + ' h à ' + C.mat.intens + ' % (1 h 45 à pleine puissance, 20 h au plus)');
     var inj = res.inj.reduce(function(s, j){ return s + j.n; }, 0); if (res.inj.length) el('div', null, bl, inj + ' réinjection' + (inj > 1 ? 's' : '') + ' sur les rubans (tous les ' + fr(C.mat.rmax) + ' m, ⚡ sur le plan)');
     if (res.free.length) el('div', { 'class': 'al' }, bl, '⚠ ' + res.free.length + ' élément' + (res.free.length > 1 ? 's' : '') + ' pas encore câblé' + (res.free.length > 1 ? 's' : '') + ' : ' + res.free.slice(0, 6).map(function(it){ return it.lbl || T[it.t].n; }).join(', ') + (res.free.length > 6 ? '…' : ''));
-    if (!al && !res.free.length && res.outs.length) el('div', { 'class': 'ok' }, bl, '✓ Aucune alerte');
+    if (window.ELEC) ELEC.bilan(bl, res);
+    if (!al && !res.free.length && !(res.elec || []).length && res.outs.length) el('div', { 'class': 'ok' }, bl, '✓ Aucune alerte');
     el('h4', null, p, 'Matériel à sortir');
     var ml = el('div', null, p); if (!res.mat.length) el('div', { 'class': 'mut' }, ml, 'Rien encore : ajoute un contrôleur et chaîne les éléments.');
     res.mat.forEach(function(m){ el('div', null, ml, m.n + ' × ' + m.k); });
@@ -238,6 +241,7 @@
     num(mt, 'Custom (W/LED)', C.mat.wled, function(v){ C.mat.wled = Math.max(0, +v || 0); }, { min: '0', step: '0.05' });
     num(mt, 'Réinjection tous les (m)', C.mat.rmax, function(v){ C.mat.rmax = Math.max(0.1, +v || 5); }, { min: '0.1', step: '0.5' });
     num(mt, 'Intensité moyenne sur batterie (%)', C.mat.intens, function(v){ C.mat.intens = Math.min(100, Math.max(1, +v || 50)); }, { min: '1', max: '100' });
+    if (window.ELEC) ELEC.reglages(p, num, function(){ save(); plDraw(); refresh(); });
     el('div', { 'class': 'mut' }, p, 'Astera : watts de la fiche constructeur (Titan 48 W, Helios 24 W, Hyperion 92 W).');
     if (sc) p.scrollTop = sc; }
   function close(){ stopModes(); var p = $('#ppPan'); if (p) p.remove(); }
